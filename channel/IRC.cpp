@@ -46,6 +46,10 @@ std::ostream &			operator<<( std::ostream & o, IRC const & i )
 ** --------------------------------- METHODS ----------------------------------
 */
 
+void IRC::channel(string &port, string &pass)
+{
+	
+}
 
 /*
 ** --------------------------------- ACCESSOR ---------------------------------

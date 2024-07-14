@@ -3,12 +3,14 @@
 
 # include <iostream>
 # include <string>
+# include <string>
 
+using std::string;
 class IRC
 {
 
 	public:
-
+		void channel(string &port, string &pass);
 		IRC();
 		IRC( IRC const & src );
 		~IRC();

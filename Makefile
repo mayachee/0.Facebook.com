@@ -2,7 +2,7 @@ Name = IRC
 
 CC = c++
 CPPFLAGS = -Wall -Wextra -Werror -std=c++98
-SRC =  main.cpp
+SRC =  src/main.cpp
 
 OBJ = $(SRC:.cpp=.o)
 
