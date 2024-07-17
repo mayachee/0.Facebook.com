@@ -49,12 +49,61 @@ std::ostream &			operator<<( std::ostream & o, Channel const & i )
 
 /*
 ** --------------------------------- METHODS ----------------------------------
+/*
+** --------------------------------- GETTERES ----------------------------------
 */
 
+string Channel::getName() const
+{
+	return this->_name;
+}
+string Channel::getTopic() const
+{
+	return this->_topic;
+}
 
+size_t Channel::getUsers() const
+{
+	return this->_users;
+}
+
+size_t Channel::getLimit() const
+{
+	return this->_limit;
+}
+
+/*
+** --------------------------------- SETTERS ---------------------------------
+*/
+
+void Channel::setName(string &name)
+{
+	this->_name = name;
+}
+
+void Channel::setTopic(string &topic)
+{
+	this->_topic = topic;
+}
+
+void Channel::setUsers(size_t users)
+{
+	this->_users = users;
+}
+
+void Channel::setLimit(size_t limit)
+{
+	this->_limit = limit;
+}
+
+void Channel::setPassword(string &password)
+{
+	this->_password = password;
+}
 /*
 ** --------------------------------- ACCESSOR ---------------------------------
 */
+
 
 
 /* ************************************************************************** */
