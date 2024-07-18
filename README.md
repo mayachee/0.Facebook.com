@@ -22,9 +22,3 @@
 | Ping    | The PING command is sent by either clients or servers to check the other side of the connection is still connected and/or to check for connection latency, at the application layer. |
 | Quit    | The QUIT command is used to terminate a client’s connection to the server. The server acknowledges this by replying with an ERROR message and closing the connection to the client. |
 | Notice  | The NOTICE command is used to send notices between users, as well as to send notices to channels. The difference between NOTICE and PRIVMSG is that automatic replies must never be sent in response to a NOTICE message. |
-
-// . i: Set/remove Invite-only channel ------- no arg 
-// · t: Set/remove the restrictions of the TOPIC command to channel operators ------- no arg 
-// · k: Set/remove the channel key (password) ------- 1 arg == key
-// · o: Give/take channel operator privilege ---- 1 arg == user
-// · l: Set/remove the user limit to channel ------- 1 arg == number
