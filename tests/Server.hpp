@@ -1,6 +1,10 @@
 #ifndef SERVER_HPP
 # define SERVER_HPP
 
+// class
+
+#include "User.hpp"
+
 # include <iostream>
 # include <string>
 # include <netinet/in.h>
@@ -9,13 +13,17 @@
 # include <unistd.h>
 # include <arpa/inet.h>
 # include <netdb.h>
+# include <map>
+# include <fcntl.h>
+# include <vector>
 
 using std::string;
 using std::cout;
 using std::cerr;
 using std::cin;
-using std::endl;;
-
+using std::endl;
+using std::map;
+using std::vector;
 
 
 class Server
@@ -31,7 +39,19 @@ class Server
 		Server &		operator=( Server const & rhs );
 
 	private:
-		void _createserver();
+		fd_set _masterSet;
+		fd_set _readSet;
+		map<int, User> _users;
+		map<int, bool> _authenticated;
+		map<string, vector<int> >_channels;
+		vector<int> _clients;
+		int _maxFd;
+
+		void _createServer();
+		void _setNonBlocking(int socketFd);
+		void _hundleNewConnection(int socketFd);
+		void _hundleClientMessage(int ClientFd);
+		void _authentification(int socketFd, const string &nickName, const string &userName);
 
 };
 
