@@ -72,7 +72,7 @@ void Server::_createserver()
 	int clientfd = accept(socketFd, NULL, NULL);
 	char str[4090];
 	recv(clientfd, str, 4090, 0);
-	str[sizeof(str)] = '\0';
+	str[4089] = '\0';
 	std::cout << clientfd << " : " << str  << std::endl;
 	while(1);
 	// close(socketFd);
