@@ -40,7 +40,10 @@ class Server
 		void start();
 
 		Server &		operator=( Server const & rhs );
-
+		// mayache added // Commands 
+		// void kick(User &sender, std::string buffer);
+		// void	join(User &sender, std::string buffer);
+	
 	private:
 		fd_set _masterSet;
 		fd_set _readSet;
@@ -58,8 +61,6 @@ class Server
 		void _hundleMessage(string message, int clientFd);
 		// void _authentification(int socketFd, const string &nickName, const string &userName);
 
-		// Commands 
-		// void kick(Client& sender, std::string buffer);
 
 };
 

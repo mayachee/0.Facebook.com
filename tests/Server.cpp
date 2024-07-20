@@ -99,10 +99,9 @@ void Server::_hundleNewConnection(int socketFd)
 void Server::_hundleMessage(string message, int clientFd)
 {
 	std::istringstream iss(message);
-	string channelName;
+	string channelName = "#general";
 	User *user;
 	user = _users[clientFd];
-
 
 	string command;
 	iss >> command;
@@ -116,6 +115,8 @@ void Server::_hundleMessage(string message, int clientFd)
     // Send join confirmation to the user
     std::string joinMsg = ":"  "@localhost JOIN " + channelName + "\r\n";
     send(user->getFd(), joinMsg.c_str(), joinMsg.length(), 0);
+
+	// nickname!username@address.IP JOIN #general
 
 	}
 }
@@ -140,7 +141,8 @@ void Server::_hundleClientMessage(int ClientFd)
 
 		str[bytesReceived] = '\0';
 		// _authentification(ClientFd, )
-		// std::cout << "Received: " << str << std::endl;
+		_hundleMessage(str, ClientFd);
+		std::cout << "Received: " << str << std::endl;
 		if (send(ClientFd, str, bytesReceived, 0) == -1)
 		{
 			std::cerr << "Failed to send message" << std::endl;

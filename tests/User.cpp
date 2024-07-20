@@ -83,6 +83,7 @@ void User::setNickName(const string &nickName)
 }
 
 
+
 /*
 ** --------------------------------- ACCESSOR ---------------------------------
 */

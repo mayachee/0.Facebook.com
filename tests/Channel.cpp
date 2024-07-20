@@ -62,7 +62,6 @@ void Channel::removeUser(const User *user)
 	_users.erase(std::remove(_users.begin(), _users.end(), user), _users.end());
 }
 
-
 /*
 ** --------------------------------- ACCESSOR ---------------------------------
 */
