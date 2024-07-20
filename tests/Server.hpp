@@ -53,6 +53,9 @@ class Server
 		void _hundleClientMessage(int ClientFd);
 		void _authentification(int socketFd, const string &nickName, const string &userName);
 
+		// Commands 
+		// void kick(Client& sender, std::string buffer);
+
 };
 
 std::ostream &			operator<<( std::ostream & o, Server const & i );
