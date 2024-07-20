@@ -52,12 +52,12 @@ std::ostream &			operator<<( std::ostream & o, Channel const & i )
 ** --------------------------------- METHODS ----------------------------------
 */
 
-void Channel::addUser(const User &user)
+void Channel::addUser( User *user)
 {
 	_users.push_back(user);
 }
 
-void Channel::removeUser(const User &user)
+void Channel::removeUser(const User *user)
 {
 	_users.erase(std::remove(_users.begin(), _users.end(), user), _users.end());
 }

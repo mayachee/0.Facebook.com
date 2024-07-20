@@ -14,15 +14,15 @@ class Channel
 				Channel();
 				Channel(const std::string &name);
 				Channel( Channel const & src );
-				void addUser(const User &user);
-				void removeUser(const User &user);
+				void addUser( User *user);
+				void removeUser(const User *user);
 				~Channel();
 
 				Channel &		operator=( Channel const & rhs );
 
 			private:
 				std::string _name;
-				std::vector<User> _users;
+				std::vector<User *> _users;
 		
 
 };

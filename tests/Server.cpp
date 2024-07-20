@@ -50,20 +50,19 @@ void	Server::start()
 {
 	std::cout << "Server started" << std::endl;
 	_createServer();
-
 }
 
-void Server::_authentification(int socketFd, const string &nickName, const string &userName)
-{
-	// if (_users.find(socketFd) == _users.end())
-	// {
-	// 	User *newUser = new User(socketFd, userName, nickName);
-	// 	// _users.emplace(socketFd, newUser);
-	// 	string response = ":" + nickName + "!~" + userName + "@localhost + NICK" + nickName + "\r\n";
-	// 	response += "localhost 001 " + nickName + " Welcome to 0.Facbook\n";
-	// 	send(socketFd, response.c_str(), response.length(), 0);
-	// }
-}
+
+// void Server::_authentification(int socketFd, const string &nickName, const string &userName)
+// {
+//     if (_users.find(socketFd) == _users.end()) {
+//         User* newUser = new User(socketFd, userName, nickName);
+//         _users[socketFd] = newUser;
+//         std::string response = ":" + nickName + "!~" + userName + "@localhost + NICK " + nickName + "\r\n";
+//         response += "localhost 001 " + nickName + " Welcome to 0.Facebook\r\n";
+//         send(socketFd, response.c_str(), response.length(), 0);
+//     }
+// }
 
 void Server::_setNonBlocking(int socketFd)
 {
@@ -97,6 +96,30 @@ void Server::_hundleNewConnection(int socketFd)
 	cout << "New connection for the socket :" << clientfd << endl;
 }
 
+void Server::_hundleMessage(string message, int clientFd)
+{
+	std::istringstream iss(message);
+	string channelName;
+	User *user;
+	user = _users[clientFd];
+
+
+	string command;
+	iss >> command;
+	if (command == "join" || command == "JOIN")
+	{
+		_channels[channelName] = Channel(channelName);
+		Channel& channel = _channels[channelName];
+
+    // Add the user to the channel
+    channel.addUser(user);
+    // Send join confirmation to the user
+    std::string joinMsg = ":"  "@localhost JOIN " + channelName + "\r\n";
+    send(user->getFd(), joinMsg.c_str(), joinMsg.length(), 0);
+
+	}
+}
+
 void Server::_hundleClientMessage(int ClientFd)
 {
 	char str[4090];
@@ -114,13 +137,16 @@ void Server::_hundleClientMessage(int ClientFd)
 	}
 	else
 	{
+
 		str[bytesReceived] = '\0';
-		std::cout << "Received: " << str << std::endl;
+		// _authentification(ClientFd, )
+		// std::cout << "Received: " << str << std::endl;
 		if (send(ClientFd, str, bytesReceived, 0) == -1)
 		{
 			std::cerr << "Failed to send message" << std::endl;
 		}
 	}
+	// _authentification()
 }
 
 void Server::_createServer()
