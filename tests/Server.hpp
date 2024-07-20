@@ -3,7 +3,8 @@
 
 // class
 
-#include "User.hpp"
+# include "User.hpp"
+# include "Channel.hpp"
 
 # include <iostream>
 # include <string>
@@ -16,6 +17,8 @@
 # include <map>
 # include <fcntl.h>
 # include <vector>
+# include <sstream>
+
 
 using std::string;
 using std::cout;
@@ -41,9 +44,10 @@ class Server
 	private:
 		fd_set _masterSet;
 		fd_set _readSet;
-		map<int, User> _users;
+		map<int, User *> _users;
 		map<int, bool> _authenticated;
-		map<string, vector<int> >_channels;
+		// std::map<int, User*> _users;
+		map<string, Channel> _channels;
 		vector<int> _clients;
 		int _maxFd;
 
@@ -51,7 +55,8 @@ class Server
 		void _setNonBlocking(int socketFd);
 		void _hundleNewConnection(int socketFd);
 		void _hundleClientMessage(int ClientFd);
-		void _authentification(int socketFd, const string &nickName, const string &userName);
+		void _hundleMessage(string message, int clientFd);
+		// void _authentification(int socketFd, const string &nickName, const string &userName);
 
 		// Commands 
 		// void kick(Client& sender, std::string buffer);
