@@ -33,6 +33,9 @@ class Server
 {
 
 	public:
+		// added by mayache //
+		std::vector<Client>		clients;
+		std::vector<Channel>	channels;
 
 		Server();
 		Server( Server const & src );
