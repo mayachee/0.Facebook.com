@@ -12,7 +12,7 @@
 
 #include "../tests/Server.hpp"
 
-void	Server::send_err(int code, Client &sender, std::string msg)
+void	Server::send_err(int code, User &sender, std::string msg)
 {
 	std::stringstream s;
 
@@ -21,7 +21,7 @@ void	Server::send_err(int code, Client &sender, std::string msg)
 	send_msg(sender.get_socket(), s.str());
 }
 
-void	Server::send_err(int code, Client &sender, std::string arg1, std::string msg)
+void	Server::send_err(int code, User &sender, std::string arg1, std::string msg)
 {
 	std::stringstream s;
 
@@ -41,9 +41,10 @@ Channel*	Server::find_channel(std::string name)
 	}
 	return (NULL);
 }
-Client*	Server::find_client(int socket)
+User *	Server::find_user(int socket)
 {
-	for (std::vector<Client>::iterator it = clients.begin(); it != clients.end(); it++)
+	for (std::vector<User
+	 >::iterator it = users.begin(); it != users.end(); it++)
 	{
 		if (it->get_socket() == socket)
 		{
@@ -53,10 +54,11 @@ Client*	Server::find_client(int socket)
 	return (NULL);
 }
 
-Client*	Server::find_client(std::string name)
+User *	Server::find_user(std::string name)
 {
 	// check if anyone has the same username
-	for (std::vector<Client>::iterator it = clients.begin(); it != clients.end(); it++)
+	for (std::vector<User
+	 >::iterator it = users.begin(); it != users.end(); it++)
 	{
 		if (it->get_nickname() == name)
 		{
@@ -67,17 +69,18 @@ Client*	Server::find_client(std::string name)
 }
 
 
-void	Server::remove_client(Client &client)
+void	Server::remove_user(User &user)
 {
 
 	// std::cout << "-----rm-----" << std::endl;
 
-	int sock = client.get_socket();
-	for (std::vector<Client>::iterator it = clients.begin(); it != clients.end(); it++)
+	int sock = user.get_socket();
+	for (std::vector<User
+	 >::iterator it = users.begin(); it != users.end(); it++)
 	{
 		if (it->get_socket() == sock)
 		{
-			clients.erase(it);
+			users.erase(it);
 			break ;
 		}
 	}
@@ -85,11 +88,11 @@ void	Server::remove_client(Client &client)
 }
 
 
-void Channel::remove_membre(Client& client)
+void Channel::remove_membre(User & user)
 {
-	for (std::vector<Client>::iterator it = members.begin(); it != members.end(); it++)
+	for (std::vector<User>::iterator it = members.begin(); it != members.end(); it++)
 	{
-		if (it->get_nickname() == client.get_nickname())
+		if (it->get_nickname() == user.get_nickname())
 		{
 			members.erase(it);
 			break ;
@@ -116,11 +119,11 @@ void	Server::remove_channel(Channel &chan)
 }
 
 
-std::string	Server::create_tag(Client& client)
+std::string	Server::create_tag(User & user)
 {
 	std::stringstream s;
 
-	s << client.get_nickname() << "!" << client.get_username() << "@" << client.get_address() << ".IP";
+	s << user.get_nickname() << "!" << user.get_username() << "@" << user.get_address() << ".IP";
 
 	return s.str();
 }
@@ -130,13 +133,13 @@ int	Server::send_msg(int dest_fd, std::string msg)
 	// std::cout << dest_fd << " msg >> "<< msg;
 	if (send(dest_fd, msg.c_str(), msg.size(), 0) == -1)
 	{
-		std::cout << "Send error to client [" << dest_fd << "]" << std::endl;
+		std::cout << "Send error to user [" << dest_fd << "]" << std::endl;
 		return 1;
 	}
 	return 0;
 }
 
-void 	Server::kick(Client &sender, std::string buffer)
+void 	Server::kick(User &sender, std::string buffer)
 {
 	std::istringstream input(buffer);
 	std::stringstream s;
@@ -170,7 +173,8 @@ void 	Server::kick(Client &sender, std::string buffer)
 	}
 	else if (chan != NULL)
 	{
-		Client* baduser = find_client(target);
+		User
+	 * baduser = find_client(target);
 		if (baduser == NULL)
 		{
 			send_err(401, sender, target, "No such nick/channel");
@@ -196,7 +200,8 @@ void 	Server::kick(Client &sender, std::string buffer)
 	}
 	else if (name_channel == "local")
 	{
-		Client* baduser = find_client(target);
+		User
+	 * baduser = find_client(target);
 		if (baduser == NULL)
 		{
 			send_err(401, sender, target, "No such nick/channel");
