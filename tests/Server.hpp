@@ -29,6 +29,7 @@ using std::map;
 using std::vector;
 
 
+
 class Server
 {
 
@@ -50,7 +51,7 @@ class Server
 		vector<int> _clients;
 		int _maxFd;
 		string _password;
-
+		
 		void _createServer(string port);
 		void _setNonBlocking(int socketFd);
 		void _hundleNewConnection(int socketFd);
@@ -59,8 +60,6 @@ class Server
 		void _sendMessage();
 		void _brodcastMessage(string ChannelName, string message);
 		void printChannels() const ;
-		// void _authentification(int socketFd, const string &nickName, const string &userName);
-
 };
 
 std::ostream &			operator<<( std::ostream & o, Server const & i );

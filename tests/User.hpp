@@ -24,11 +24,13 @@ class User
 		/// SETTERS AND GETTERS
 		string getUserName() const;
 		string getNickName() const;
+		string getIpAdresse() const;
 		int getFd() const;
 		// 
 		void setFd(int &fd);
 		void setUserName(const string &userName);
 		void setNickName(const string &nickName);
+		void setIpAdresse(const string &ipAdresse);
 
 
 		User &		operator=( User const & rhs );
@@ -37,6 +39,7 @@ class User
 		int _fd;
 		string _userName;
 		string _nickName;
+		string _ipAdresse;
 	
 
 };

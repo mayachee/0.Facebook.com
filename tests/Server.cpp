@@ -161,12 +161,11 @@ void Server::_hundleMessage(string message, int clientFd)
 {
 	std::istringstream iss(message);
 	string command;
-
 	User *user;
 	user = _users[clientFd];
+	// user->setFd(clientFd);
 	while (iss >> command)
 	{
-		cout << command << endl;
 		if (command == "PASS")
 			{
 				string password;
@@ -186,26 +185,46 @@ void Server::_hundleMessage(string message, int clientFd)
 		}
 		else if (command == "USER")
 		{
-			string userName;
+			string userName, realName, ipAdresse;
 			iss	>> userName;
 			user->setUserName(userName);
-			string trash;
-			iss >> trash;
-			string ipAdresse;
+			iss >> realName;
 			iss >> ipAdresse;
+			user->setIpAdresse(ipAdresse);
 		}
-		else if (command == "join" || command == "JOIN")
+		else if (command == "JOIN")
 		{
 			string channelName;
 			iss >> channelName;
 			_channels[channelName] = Channel(channelName);
 			Channel& channel = _channels[channelName];
 			channel.addUser(user);
-			string joinMsg = ":" + user->getNickName() + "!" + user->getUserName()  ;
-			send(user->getFd(), joinMsg.c_str(), joinMsg.size(), 0);
+			string joinMsg = ":" + user->getNickName() + "!" + user->getUserName() + "@" + user->getIpAdresse() + ".IP JOIN " + channelName + " * :realname\r\n";
+			cout << joinMsg << endl;
+			send(clientFd, joinMsg.c_str(), joinMsg.size(), 0);
 		}
+		// else if (command == "PRIVMSG")
+		// {
+		// 	string recipent;
+		// 	iss >> recipent;
+		// 	map<int , User *>::iterator it = _users.begin();
+		// 	while (it != _users.end())
+		// 	{
+		// 		User *user = it->second;
+		// 		cout << "this is the nickName " <<  user->getNickName() << endl;
+		// 		cout << "this is the recipent " <<  recipent << endl;
+		// 		if(user->getNickName() == recipent)
+		// 		{
+		// 			string prvMsg = ":" + user->getNickName() + "!" + user->getUserName() + "@" + user->getIpAdresse() + ".IP PRIVMSG " + recipent;
+		// 			cout << prvMsg << endl;
+		// 			send(user->getFd(), prvMsg.c_str(), prvMsg.size(), 0);
+		// 		}
+		// 		++it;
+		// 	}
+			
+		// }
 	}
-	_brodcastMessage(user->getNickName(), message);
+	// _brodcastMessage(user->getNickName(), message);
 }
 
 
@@ -246,7 +265,7 @@ void Server::_createServer(string port)
     if (socketFd < 0) {
         throw std::runtime_error("Socket creation failed");
     }
-	int status=setsockopt(socketFd, SOL_SOCKET,SO_REUSEADDR , &op, sizeof(op));
+	int status = setsockopt(socketFd, SOL_SOCKET,SO_REUSEADDR , &op, sizeof(op));
     memset(&serverAdresse, 0, sizeof(serverAdresse));
     serverAdresse.sin_family = AF_INET;
     serverAdresse.sin_port = htons(strtod(port.c_str(), NULL));
@@ -271,7 +290,6 @@ void Server::_createServer(string port)
 			if (FD_ISSET(clientFd, &_readSet))
 				_hundleClientMessage(clientFd);
 		}
-	
 	// printChannels();
 	}
 	close(socketFd);

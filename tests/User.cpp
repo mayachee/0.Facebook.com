@@ -37,6 +37,7 @@ User &				User::operator=( User const & rhs )
 		this->_fd = rhs.getFd();
 		this->_nickName = rhs.getNickName();
 		this->_userName = rhs.getUserName();
+		this->_userName = rhs.getIpAdresse();
 	}
 	return *this;
 }
@@ -67,6 +68,11 @@ string User::getNickName() const
 	return _nickName;
 }
 
+string User::getIpAdresse() const
+{
+	return _ipAdresse;
+}
+
 void User::setFd(int &fd)
 {
 	_fd = fd;
@@ -80,6 +86,11 @@ void User::setUserName(const string &userName)
 void User::setNickName(const string &nickName)
 {
 	_nickName = nickName;
+}
+
+void User::setIpAdresse(const string &ipAdresse)
+{
+	_ipAdresse = ipAdresse;
 }
 
 
