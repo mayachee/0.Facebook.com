@@ -201,11 +201,11 @@ void Server::_hundleMessage(string message, int clientFd)
 			_channels[channelName] = Channel(channelName);
 			Channel& channel = _channels[channelName];
 			channel.addUser(user);
-			string joinMsg = "You have Joined to " + channelName + " Channel\n";
+			string joinMsg = ":" + user->getNickName() + "!" + user->getUserName()  ;
 			send(user->getFd(), joinMsg.c_str(), joinMsg.size(), 0);
 		}
-		_brodcastMessage(user->getNickName(), message);
 	}
+	_brodcastMessage(user->getNickName(), message);
 }
 
 
