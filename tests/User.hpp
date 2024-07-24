@@ -30,6 +30,7 @@ class User
 		void setUserName(const string &userName);
 		void setNickName(const string &nickName);
 
+
 		User &		operator=( User const & rhs );
 
 	private:

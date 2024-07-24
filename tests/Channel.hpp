@@ -16,6 +16,10 @@ class Channel
 				Channel( Channel const & src );
 				void addUser( User *user);
 				void removeUser(const User *user);
+
+				std::string getName() const;
+				std::vector<User *> getUsers() const;
+
 				~Channel();
 
 				Channel &		operator=( Channel const & rhs );

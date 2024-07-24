@@ -46,10 +46,39 @@ std::ostream &			operator<<( std::ostream & o, Server const & i )
 ** --------------------------------- METHODS ----------------------------------
 */
 
-void	Server::start()
+void Server::printChannels() const
+{
+    if (_channels.empty())
+	{
+        std::cout << "No channels exist." << std::endl;
+        return;
+    }
+
+    std::cout << "Existing channels:" << std::endl;
+    for (const auto& channel_pair : _channels) {
+        const std::string& channelName = channel_pair.first;
+        const Channel& channel = channel_pair.second;
+        
+        std::cout << "- " << channelName << " (";
+        
+        const std::vector<User*>& users = _channels.at(channelName).getUsers();
+        std::cout << users.size() << " user";
+        if (users.size() != 1) std::cout << "s";
+        std::cout << "): ";
+        
+        for (size_t i = 0; i < users.size(); ++i) {
+            if (i > 0) std::cout << ", ";
+            std::cout << users[i]->getNickName();
+        }
+        std::cout << std::endl;
+    }
+}
+
+void	Server::start(string port, string password)
 {
 	std::cout << "Server started" << std::endl;
-	_createServer();
+	_password = password;
+	_createServer(port);
 }
 
 
@@ -87,38 +116,83 @@ void Server::_hundleNewConnection(int socketFd)
 		throw std::runtime_error("Accept failed");
 		return ;
 	}
-	_setNonBlocking(clientfd);
-	FD_SET(clientfd, &_masterSet);
-	_clients.push_back(clientfd);
-	_authenticated[clientfd] = true;
-	if (clientfd > _maxFd)
+	try
+	{
+		 User* newUser = new User(clientfd, "random" + std::to_string(clientfd), "random");
+        _users[clientfd] = newUser;
+			_setNonBlocking(clientfd);
+		FD_SET(clientfd, &_masterSet);
+		_clients.push_back(clientfd);
+		_authenticated[clientfd] = true;
+	if (clientfd > _maxFd) 
 		_maxFd = clientfd;
 	cout << "New connection for the socket :" << clientfd << endl;
+	}
+	catch(const std::exception& e)
+	{
+		std::cerr << e.what() << '\n';
+	}
+	
 }
 
 void Server::_hundleMessage(string message, int clientFd)
 {
 	std::istringstream iss(message);
-	string channelName;
+	string command;
+
 	User *user;
 	user = _users[clientFd];
-
-
-	string command;
-	iss >> command;
+	while (iss >> command)
+	{
+		cout << command << endl;
+		if (command == "PASS")
+			{
+				string password;
+				iss >> password;
+				// string trash;
+				// std::getline(iss, trash);
+				// string nickName;
+				// iss >> nickName;
+				// cout << nickName << "her "<< endl;;
+				// std::getline(iss, trash);
+				if (password != _password)
+				{
+					string response = "The password is incorrect : For the User " + _users[clientFd]->getUserName() +  "\n";
+					send(clientFd, response.c_str(), response.size(), 0);
+					break ;
+				}
+			}
+		else if (command == "NICK")
+		{
+			string nickName;
+			iss >> nickName;
+			user->setNickName(nickName);
+		}
+		else if (command == "USER")
+		{
+			string userName;
+			iss	>> userName;
+			user->setUserName(userName);
+			string trash;
+			iss >> trash;
+			string ipAdresse;
+			iss >> ipAdresse;
+		}
+	}
+	string channelName;
+	// cout << "\n \n here is the command " << command << endl;
 	if (command == "join" || command == "JOIN")
 	{
+		iss >> channelName;
 		_channels[channelName] = Channel(channelName);
 		Channel& channel = _channels[channelName];
-
-    // Add the user to the channel
-    channel.addUser(user);
-    // Send join confirmation to the user
-    std::string joinMsg = ":"  "@localhost JOIN " + channelName + "\r\n";
-    send(user->getFd(), joinMsg.c_str(), joinMsg.length(), 0);
-
+    	channel.addUser(user);
+		cout << "join recived " << channelName << endl;
+    	std::string joinMsg = ":"  "@localhost JOIN " + channelName + "here"  + "\n";
+    	send(user->getFd(), joinMsg.c_str(), joinMsg.length(), 0);
 	}
 }
+
 
 void Server::_hundleClientMessage(int ClientFd)
 {
@@ -137,10 +211,9 @@ void Server::_hundleClientMessage(int ClientFd)
 	}
 	else
 	{
-
 		str[bytesReceived] = '\0';
-		// _authentification(ClientFd, )
-		// std::cout << "Received: " << str << std::endl;
+		_hundleMessage(str, ClientFd);
+		// std::cout << "Received: " << str  << "THE end" << std::endl;
 		if (send(ClientFd, str, bytesReceived, 0) == -1)
 		{
 			std::cerr << "Failed to send message" << std::endl;
@@ -149,7 +222,7 @@ void Server::_hundleClientMessage(int ClientFd)
 	// _authentification()
 }
 
-void Server::_createServer()
+void Server::_createServer(string port)
 {
     int socketFd;
     struct sockaddr_in serverAdresse;
@@ -161,7 +234,7 @@ void Server::_createServer()
 	int status=setsockopt(socketFd, SOL_SOCKET,SO_REUSEADDR , &op, sizeof(op));
     memset(&serverAdresse, 0, sizeof(serverAdresse));
     serverAdresse.sin_family = AF_INET;
-    serverAdresse.sin_port = htons(6667);
+    serverAdresse.sin_port = htons(strtod(port.c_str(), NULL));
     serverAdresse.sin_addr.s_addr = inet_addr("127.0.0.1");
 	bind(socketFd, (const struct sockaddr *)&serverAdresse, sizeof(serverAdresse));
 	listen(socketFd, 20);
@@ -169,7 +242,6 @@ void Server::_createServer()
 	FD_ZERO(&_masterSet);
 	FD_SET(socketFd, &_masterSet);
 	_maxFd = socketFd;
-	cout << "Server started" << endl;
 	while (1)
 	{
 		_readSet = _masterSet;
@@ -182,10 +254,10 @@ void Server::_createServer()
 		{
 			int clientFd = _clients[i];
 			if (FD_ISSET(clientFd, &_readSet))
-			{
 				_hundleClientMessage(clientFd);
-			}
 		}
+	
+	// printChannels();
 	}
 	close(socketFd);
 }

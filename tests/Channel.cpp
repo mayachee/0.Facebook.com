@@ -62,6 +62,16 @@ void Channel::removeUser(const User *user)
 	_users.erase(std::remove(_users.begin(), _users.end(), user), _users.end());
 }
 
+std::string Channel::getName() const
+{
+	return _name;
+}
+
+std::vector<User *> Channel::getUsers() const
+{
+	return _users;
+}
+
 
 /*
 ** --------------------------------- ACCESSOR ---------------------------------

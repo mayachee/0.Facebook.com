@@ -37,7 +37,7 @@ class Server
 		Server();
 		Server( Server const & src );
 		~Server();
-		void start();
+		void start(string port, string password);
 
 		Server &		operator=( Server const & rhs );
 
@@ -46,16 +46,17 @@ class Server
 		fd_set _readSet;
 		map<int, User *> _users;
 		map<int, bool> _authenticated;
-		// std::map<int, User*> _users;
 		map<string, Channel> _channels;
 		vector<int> _clients;
 		int _maxFd;
+		string _password;
 
-		void _createServer();
+		void _createServer(string port);
 		void _setNonBlocking(int socketFd);
 		void _hundleNewConnection(int socketFd);
 		void _hundleClientMessage(int ClientFd);
 		void _hundleMessage(string message, int clientFd);
+		void printChannels() const ;
 		// void _authentification(int socketFd, const string &nickName, const string &userName);
 
 };
