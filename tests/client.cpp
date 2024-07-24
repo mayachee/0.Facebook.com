@@ -37,7 +37,7 @@ void communicate(int client_fd) {
         std::string message;
         std::getline(std::cin, message);
 
-        if (send(client_fd, message.c_str(), message.length(), 0) == -1) {
+        if (send(client_fd, message.c_str(), message.size(), 0) == -1) {
             std::cerr << "Failed to send message" << std::endl;
             break;
         }

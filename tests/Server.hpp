@@ -56,6 +56,8 @@ class Server
 		void _hundleNewConnection(int socketFd);
 		void _hundleClientMessage(int ClientFd);
 		void _hundleMessage(string message, int clientFd);
+		void _sendMessage();
+		void _brodcastMessage(string ChannelName, string message);
 		void printChannels() const ;
 		// void _authentification(int socketFd, const string &nickName, const string &userName);
 

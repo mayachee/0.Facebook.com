@@ -135,6 +135,28 @@ void Server::_hundleNewConnection(int socketFd)
 	
 }
 
+void	Server::_brodcastMessage(string ChannelName, string message)
+{
+	map<string, Channel>::iterator it = _channels.find(ChannelName);
+
+	if (it != _channels.end())
+	{
+		Channel &channel = it->second;
+		vector<User *> users = channel.getUsers();
+		for (size_t i = 0; i < users.size(); i++)
+		{
+			User *user = users[i];
+			send(user->getFd(), message.c_str(), message.size(), 0);
+		}
+	}
+	
+}
+
+void Server::_sendMessage()
+{
+
+}
+
 void Server::_hundleMessage(string message, int clientFd)
 {
 	std::istringstream iss(message);
@@ -149,15 +171,9 @@ void Server::_hundleMessage(string message, int clientFd)
 			{
 				string password;
 				iss >> password;
-				// string trash;
-				// std::getline(iss, trash);
-				// string nickName;
-				// iss >> nickName;
-				// cout << nickName << "her "<< endl;;
-				// std::getline(iss, trash);
 				if (password != _password)
 				{
-					string response = "The password is incorrect : For the User " + _users[clientFd]->getUserName() +  "\n";
+					string response = "The password is incorrect \n";
 					send(clientFd, response.c_str(), response.size(), 0);
 					break ;
 				}
@@ -178,18 +194,17 @@ void Server::_hundleMessage(string message, int clientFd)
 			string ipAdresse;
 			iss >> ipAdresse;
 		}
-	}
-	string channelName;
-	// cout << "\n \n here is the command " << command << endl;
-	if (command == "join" || command == "JOIN")
-	{
-		iss >> channelName;
-		_channels[channelName] = Channel(channelName);
-		Channel& channel = _channels[channelName];
-    	channel.addUser(user);
-		cout << "join recived " << channelName << endl;
-    	std::string joinMsg = ":"  "@localhost JOIN " + channelName + "here"  + "\n";
-    	send(user->getFd(), joinMsg.c_str(), joinMsg.length(), 0);
+		else if (command == "join" || command == "JOIN")
+		{
+			string channelName;
+			iss >> channelName;
+			_channels[channelName] = Channel(channelName);
+			Channel& channel = _channels[channelName];
+			channel.addUser(user);
+			string joinMsg = "You have Joined to " + channelName + " Channel\n";
+			send(user->getFd(), joinMsg.c_str(), joinMsg.size(), 0);
+		}
+		_brodcastMessage(user->getNickName(), message);
 	}
 }
 
@@ -214,10 +229,10 @@ void Server::_hundleClientMessage(int ClientFd)
 		str[bytesReceived] = '\0';
 		_hundleMessage(str, ClientFd);
 		// std::cout << "Received: " << str  << "THE end" << std::endl;
-		if (send(ClientFd, str, bytesReceived, 0) == -1)
-		{
-			std::cerr << "Failed to send message" << std::endl;
-		}
+		// if (send(ClientFd, str, bytesReceived, 0) == -1)
+		// {
+		// 	std::cerr << "Failed to send message" << std::endl;
+		// }
 	}
 	// _authentification()
 }
