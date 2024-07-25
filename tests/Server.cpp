@@ -203,26 +203,23 @@ void Server::_hundleMessage(string message, int clientFd)
 			cout << joinMsg << endl;
 			send(clientFd, joinMsg.c_str(), joinMsg.size(), 0);
 		}
-		// else if (command == "PRIVMSG")
-		// {
-		// 	string recipent;
-		// 	iss >> recipent;
-		// 	map<int , User *>::iterator it = _users.begin();
-		// 	while (it != _users.end())
-		// 	{
-		// 		User *user = it->second;
-		// 		cout << "this is the nickName " <<  user->getNickName() << endl;
-		// 		cout << "this is the recipent " <<  recipent << endl;
-		// 		if(user->getNickName() == recipent)
-		// 		{
-		// 			string prvMsg = ":" + user->getNickName() + "!" + user->getUserName() + "@" + user->getIpAdresse() + ".IP PRIVMSG " + recipent;
-		// 			cout << prvMsg << endl;
-		// 			send(user->getFd(), prvMsg.c_str(), prvMsg.size(), 0);
-		// 		}
-		// 		++it;
-		// 	}
+		else if (command == "PRIVMSG")
+		{
+			string recipent;
+			iss >> recipent;
+			map<int , User *>::iterator it = _users.begin();
+			while (it != _users.end())
+			{
+				User *user = it->second;
+				if(user->getNickName() == recipent)
+				{
+					string prvMsg = ":" + user->getNickName() + "!" + user->getUserName() + "@" + user->getIpAdresse() + ".IP PRIVMSG " + recipent + "\r\n";
+					send(user->getFd(), prvMsg.c_str(), prvMsg.size(), 0);
+				}
+				++it;
+			}
 			
-		// }
+		}
 	}
 	// _brodcastMessage(user->getNickName(), message);
 }
