@@ -271,6 +271,15 @@ void 	Server::kick(User &sender, std::string buffer)
 		// 	send_err(401, sender, target, "No such nick/channel");
 		// 	return ;
 		// }
+
+		// case remove user from channel
+		// chan->removeUser(*baduser);
+		// if (chan->countUsers() == 0)
+		// {
+		// 	remove_channel(*chan);
+		// }
+
+		// send_msg(sender.get_socket(), s.str());
 	}
 
 	std::cout << "end kick" << std::endl;

@@ -214,8 +214,7 @@ void 	Server::kick(User &sender, std::string buffer)
 	}
 	else if (name_channel == "local")
 	{
-		User
-	 * baduser = find_client(target);
+		User* baduser = find_client(target);
 		if (baduser == NULL)
 		{
 			send_err(401, sender, target, "No such nick/channel");

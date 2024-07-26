@@ -62,6 +62,10 @@ void Channel::removeUser(const User *user)
 	_users.erase(std::remove(_users.begin(), _users.end(), user), _users.end());
 }
 
+// int	Channel::countUsers()
+// {
+// 	return _users.size();
+// }
 
 // void	Channel::set_name(std::string str)
 // {

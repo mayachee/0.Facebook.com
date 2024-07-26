@@ -28,6 +28,9 @@ class Channel
 
 				void set_name(std::string n) { _name = n; }
     			std::string get_name() const { return _name; }
+
+				// added by mayache 
+				// int			countUsers();
 			private:
 				std::string _name;
 				std::vector<User *> _users;
