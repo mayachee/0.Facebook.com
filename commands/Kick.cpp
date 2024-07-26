@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   kick.cpp                                           :+:      :+:    :+:   */
+/*   Kick.cpp                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: mayache- <mayache-@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/07/19 20:41:22 by mayache-          #+#    #+#             */
-/*   Updated: 2024/07/20 09:42:08 by mayache-         ###   ########.fr       */
+/*   Updated: 2024/07/26 09:36:33 by mayache-         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,6 +41,7 @@ Channel*	Server::find_channel(std::string name)
 	}
 	return (NULL);
 }
+
 User *	Server::find_user(int socket)
 {
 	for (std::vector<User
@@ -139,6 +140,20 @@ int	Server::send_msg(int dest_fd, std::string msg)
 	return 0;
 }
 
+Client*	Server::find_client(std::string name)
+{
+	// check if anyone has the same username
+	for (std::vector<Client>::iterator it = clients.begin(); it != clients.end(); it++)
+	{
+		if (it->get_nickname() == name)
+		{
+			return (&(*it));
+		}
+	}
+	return (NULL);
+}
+
+
 void 	Server::kick(User &sender, std::string buffer)
 {
 	std::istringstream input(buffer);
@@ -173,8 +188,7 @@ void 	Server::kick(User &sender, std::string buffer)
 	}
 	else if (chan != NULL)
 	{
-		User
-	 * baduser = find_client(target);
+		User* baduser = find_client(target);
 		if (baduser == NULL)
 		{
 			send_err(401, sender, target, "No such nick/channel");

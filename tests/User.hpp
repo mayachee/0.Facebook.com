@@ -25,6 +25,9 @@ class User
 		string getUserName() const;
 		string getNickName() const;
 		int getFd() const;
+
+		int 		get_socket();
+
 		// 
 		void setFd(int &fd);
 		void setUserName(const string &userName);

@@ -96,6 +96,190 @@ void Server::_hundleNewConnection(int socketFd)
 	cout << "New connection for the socket :" << clientfd << endl;
 }
 
+int	Server::send_msg(int dest_fd, std::string msg)
+{
+	// std::cout << dest_fd << " msg >> "<< msg;
+	if (send(dest_fd, msg.c_str(), msg.size(), 0) == -1)
+	{
+		std::cout << "Send error to user [" << dest_fd << "]" << std::endl;
+		return 1;
+	}
+	return 0;
+}
+
+void	Server::send_err(int code, User &sender, std::string arg1, std::string msg)
+{
+	std::stringstream s;
+
+	s << ":" << Server_name << " " << code << " " << sender.getNickName() << " " << arg1 << " :" << msg << std::endl;
+
+	send_msg(sender.get_socket(), s.str());
+}
+
+// void Server::print_channels() {
+//     for (std::vector<Channel>::iterator it = channels.begin(); it != channels.end(); ++it) {
+//         std::cout << it->get_name() << std::endl;
+//     }
+// }
+
+// Add a channel
+// Channel* Server::add_channel(std::string name) {
+//     Channel chan;
+//     chan.set_name(name);
+//     channels.push_back(chan);
+//     return &channels.back();
+// }
+
+// // Remove a channel
+// void Server::remove_channel(std::string name) {
+//     for (std::vector<Channel>::iterator it = channels.begin(); it != channels.end(); ++it) {
+//         if (it->get_name() == name) {
+//             channels.erase(it);
+//             break;
+//         }
+//     }
+// }
+
+// Channel*	Server::find_channel(std::string name)
+// {
+// 	// std::cout << ">>> " << name << std::endl;
+// 	int bl = 0;
+// 	for (std::vector<Channel>::iterator it = channels.begin(); it != channels.end(); it++)
+// 	{
+// 	it->set_name("#random");
+// 		std::cout << "ddddd" << it->get_name() << std::endl;
+// 		std::cout << "ddddd" << name << std::endl;
+// 		if (it->get_name() == name)
+// 		{
+// 			bl = 1;
+// 			std::cout << "ss" << std::endl;
+// 			return (&(*it));
+// 		}
+// 	}
+// 	// if (bl == 0)
+// 	// {
+// 	// 	return (NULL);
+// 	// }
+// }
+
+// Find a channel
+// Channel* Server::find_channel(std::string name) {
+//     for (std::vector<Channel>::iterator it = channels.begin(); it != channels.end(); ++it) {
+//         if (it->get_name() == name) {
+//             return &(*it);
+//         }
+//     }
+//     return NULL; // return null if channel not found
+// }
+
+// Channel* Server::add_channel(std::string name)
+// Add a channel
+Channel* Server::add_channel(std::string name) {
+    Channel chan;
+    chan.set_name(name);
+    _channels[name] = chan;
+    return &_channels[name];
+}
+
+// Remove a channel
+void Server::remove_channel(std::string name) {
+    _channels.erase(name);
+}
+
+// Find a channel
+Channel* Server::find_channel(std::string name) {
+    std::map<std::string, Channel>::iterator it = _channels.find(name);
+    if (it != _channels.end()) {
+        return &(it->second);
+    }
+    return NULL; // return null if channel not found
+}
+
+// Print all channels
+void Server::print_channels() {
+    for (std::map<std::string, Channel>::iterator it = _channels.begin(); it != _channels.end(); ++it) {
+        std::cout << it->first << std::endl;
+    }
+}
+
+User*	Server::find_user(std::string name)
+{
+	User *user;
+	__map_node_handle
+	user->getUserName();
+	std::cout << user->getUserName() << std::endl;
+for (std::map<int, User*>::iterator it = _users.begin(); it != _users.end(); ++it)
+{
+    if (it->second->getNickName() == name)
+    {
+		std::cout << it->second->getNickName() << std::endl;
+        return it->second;
+    }
+}
+	return (NULL);
+}
+
+void 	Server::kick(User &sender, std::string buffer)
+{
+	(void)sender;
+	(void)buffer;
+	std::cout << "KICK" << std::endl;
+	std::cout << buffer << std::endl;
+
+	std::istringstream input(buffer);
+	std::stringstream s;
+	std::string name_channel;
+	getline(input, name_channel, ' ');
+
+	std::string target;
+	getline(input, target, ' ');
+
+
+	if(name_channel.empty() || target.empty())
+	{
+		send_err(461, sender, "KICK", "Not enough parameters"); //return("ERR_NEEDMOREPARAMS");
+		return ;
+	}
+
+	std::string reason;
+	getline(input, reason, ' ');
+
+	// std::cout << "ddd" << input << std::endl;
+
+	// if (name_channel.at(0) != '#')
+	// {
+	// 	send_err(403, sender, name_channel, "No such channel");
+	// 	return ;
+	// }
+	// else
+	// 	name_channel.erase(name_channel.begin()); // delete first charcater  ( # )
+
+	std::cout << name_channel << std::endl;
+	std::cout << sender << std::endl;
+	Channel* chan = find_channel("#general"); 
+	if (chan == NULL)
+	{
+		send_err(403, sender, "#general", "No such channel");
+	}
+	else
+	if (chan != NULL)
+	{
+		std::cout << "dd" << target << std::endl;
+		// User* baduser = find_client(target);
+		// if (baduser == NULL)
+		// {
+		// 	send_err(401, sender, target, "No such nick/channel");
+		// 	return ;
+		// }
+	}
+
+	std::cout << "end kick" << std::endl;
+	// std::string nickname = sender.getNickName();
+	// std::string username = sender.getUserName();
+        // example: 
+	 // :WiZ!jto@tolsun.oulu.fi KICK #Finnish John
+}
+
 void Server::_hundleMessage(string message, int clientFd)
 {
 	std::istringstream iss(message);
@@ -113,12 +297,21 @@ void Server::_hundleMessage(string message, int clientFd)
     // Add the user to the channel
     channel.addUser(user);
     // Send join confirmation to the user
-    std::string joinMsg = ":"  "@localhost JOIN " + channelName + "\r\n";
+    std::string joinMsg = ":"  "@localhost." + IP +" JOIN " + channelName + "\r\n";
     send(user->getFd(), joinMsg.c_str(), joinMsg.length(), 0);
 
 	// nickname!username@address.IP JOIN #general
 
 	}
+
+
+	// if (command == "kick")
+	// {
+		std::string namekicker = "John";
+		std::string kickmssg = ":"  "mayache- KICK " + channelName + " " + namekicker + "\r\n";
+		kick(*user, kickmssg);
+		 // :WiZ!jto@tolsun.oulu.fi KICK #Finnish John
+	// }
 }
 
 void Server::_hundleClientMessage(int ClientFd)

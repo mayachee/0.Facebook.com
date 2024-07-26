@@ -34,7 +34,7 @@ class Server
 
 	public:
 		// added by mayache //
-		std::vector<Client>		clients;
+		std::vector<User>		user;
 		std::vector<Channel>	channels;
 
 		Server();
@@ -43,10 +43,33 @@ class Server
 		void start();
 
 		Server &		operator=( Server const & rhs );
+		void 	kick(User &sender, std::string buffer);
+		void	send_err(int code, User &sender, std::string arg1, std::string msg);
+
 		// mayache added // Commands 
 		// void kick(User &sender, std::string buffer);
 		// void	join(User &sender, std::string buffer);
-	
+		int	send_msg(int dest_fd, std::string msg);
+		Channel*	find_channel(std::string name);
+		Channel* add_channel(std::string name);
+		void remove_channel(std::string name);
+		void print_channels();
+
+
+		User*	find_user(std::string name);
+
+		//////////////
+
+		
+		void setServerName(const std::string& name) {
+			Server_name = name;
+		}
+
+		void setIP(const std::string& ip) {
+			IP = ip;
+		}
+		
+
 	private:
 		fd_set _masterSet;
 		fd_set _readSet;
@@ -57,13 +80,16 @@ class Server
 		vector<int> _clients;
 		int _maxFd;
 
+		std::string			Server_name; // address
+		std::string 		IP;
+
 		void _createServer();
 		void _setNonBlocking(int socketFd);
 		void _hundleNewConnection(int socketFd);
 		void _hundleClientMessage(int ClientFd);
 		void _hundleMessage(string message, int clientFd);
-		// void _authentification(int socketFd, const string &nickName, const string &userName);
 
+		// void _authentification(int socketFd, const string &nickName, const string &userName);
 
 };
 

@@ -83,6 +83,11 @@ void User::setNickName(const string &nickName)
 }
 
 
+// added by me
+int 		User::get_socket()
+{
+	return (_fd);
+}
 
 /*
 ** --------------------------------- ACCESSOR ---------------------------------
