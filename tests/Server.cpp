@@ -152,7 +152,7 @@ void	Server::_brodcastMessage(string ChannelName, string message)
 	
 }
 
-void Server::_sendMessage()
+void Server::_findChannel(map<string, Channel> channels)
 {
 
 }
@@ -218,7 +218,6 @@ void Server::_hundleMessage(string message, int clientFd)
 				}
 				++it;
 			}
-			
 		}
 	}
 	// _brodcastMessage(user->getNickName(), message);

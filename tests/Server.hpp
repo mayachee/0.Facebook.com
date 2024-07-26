@@ -59,6 +59,8 @@ class Server
 		void _hundleMessage(string message, int clientFd);
 		void _sendMessage();
 		void _brodcastMessage(string ChannelName, string message);
+		void _findChannel();
+
 		void printChannels() const ;
 };
 
