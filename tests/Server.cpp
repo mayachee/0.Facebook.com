@@ -205,8 +205,8 @@ void Server::print_channels() {
 User*	Server::find_user(std::string name)
 {
 	User *user;
-	__map_node_handle
-	user->getUserName();
+	// __map_node_handle
+	// user->getUserName();
 	std::cout << user->getUserName() << std::endl;
 for (std::map<int, User*>::iterator it = _users.begin(); it != _users.end(); ++it)
 {
