@@ -1,4 +1,7 @@
-#include "Channel.hpp"
+# include "Channel.hpp"
+# include <sys/socket.h>
+
+
 
 /*
 ** ------------------------------- CONSTRUCTOR --------------------------------
@@ -51,6 +54,18 @@ std::ostream &			operator<<( std::ostream & o, Channel const & i )
 /*
 ** --------------------------------- METHODS ----------------------------------
 */
+
+
+void Channel::prodcastToChannel(std::string &message, User *client)
+{
+	for (std::vector<User *>::iterator it = _users.begin(); it != _users.end(); it++)
+	{
+		User *user = *it;
+		if (user != client)
+			send(user->getFd(), message.c_str(), message.size(), 0);
+	}
+	
+}
 
 void Channel::addUser( User *user)
 {

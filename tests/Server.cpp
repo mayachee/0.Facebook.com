@@ -49,24 +49,24 @@ std::ostream &			operator<<( std::ostream & o, Server const & i )
 void Server::printChannels() const
 {
     if (_channels.empty())
-	{
+    {
         std::cout << "No channels exist." << std::endl;
         return;
     }
 
     std::cout << "Existing channels:" << std::endl;
-    for (const auto& channel_pair : _channels) {
-        const std::string& channelName = channel_pair.first;
-        const Channel& channel = channel_pair.second;
+    for (std::map<std::string, Channel>::const_iterator it = _channels.begin(); it != _channels.end(); ++it) {
+        const std::string& channelName = it->first;
+        const Channel& channel = it->second;
         
         std::cout << "- " << channelName << " (";
         
-        const std::vector<User*>& users = _channels.at(channelName).getUsers();
+        const std::vector<User*>& users = _channels.find(channelName)->second.getUsers();
         std::cout << users.size() << " user";
         if (users.size() != 1) std::cout << "s";
         std::cout << "): ";
         
-        for (size_t i = 0; i < users.size(); ++i) {
+        for (std::vector<User*>::size_type i = 0; i < users.size(); ++i) {
             if (i > 0) std::cout << ", ";
             std::cout << users[i]->getNickName();
         }
@@ -152,10 +152,10 @@ void	Server::_brodcastMessage(string ChannelName, string message)
 	
 }
 
-void Server::_findChannel(map<string, Channel> channels)
-{
-
-}
+// void Server::_findChannel(map<string, Channel> channels)
+// {
+// 	if (channels) 
+// }
 
 void Server::_hundleMessage(string message, int clientFd)
 {
@@ -200,28 +200,49 @@ void Server::_hundleMessage(string message, int clientFd)
 			Channel& channel = _channels[channelName];
 			channel.addUser(user);
 			string joinMsg = ":" + user->getNickName() + "!" + user->getUserName() + "@" + user->getIpAdresse() + ".IP JOIN " + channelName + " * :realname\r\n";
-			cout << joinMsg << endl;
 			send(clientFd, joinMsg.c_str(), joinMsg.size(), 0);
 		}
 		else if (command == "PRIVMSG")
 		{
 			string recipent;
 			iss >> recipent;
-			map<int , User *>::iterator it = _users.begin();
-			while (it != _users.end())
+			if (recipent[0] == '#')
 			{
-				User *user = it->second;
-				if(user->getNickName() == recipent)
+				if (_channels.find(recipent) != _channels.end())
 				{
-					string prvMsg = ":" + user->getNickName() + "!" + user->getUserName() + "@" + user->getIpAdresse() + ".IP PRIVMSG " + recipent + "\r\n";
-					send(user->getFd(), prvMsg.c_str(), prvMsg.size(), 0);
+					string msg;
+					iss >> msg;
+					Channel &channel = _channels[recipent];
+					vector<User *> users = channel.getUsers();
+
+					for (vector<User *>::iterator it = users.begin();  it != users.end(); it++)
+					{
+						User *user = *it;
+						string message = ":" + user->getNickName() + "!" + user->getUserName() + "@" + user->getIpAdresse() + ".IP PRIVMSG " + recipent + " " + msg.substr(1) + "\r\n";
+						send(user->getFd(), message.c_str(), message.size(), 0);
+					}
 				}
-				++it;
+			}
+			else
+			{
+
+				map<int , User *>::iterator it = _users.begin();
+				while (it != _users.end())
+				{
+					User *user = it->second;
+					if(user->getNickName() == recipent)
+					{
+						string prvMsg = ":" + user->getNickName() + "!" + user->getUserName() + "@" + user->getIpAdresse() + ".IP PRIVMSG " + recipent + "\r\n";
+						send(user->getFd(), prvMsg.c_str(), prvMsg.size(), 0);
+					}
+					++it;
+				}
 			}
 		}
+		
 	}
-	// _brodcastMessage(user->getNickName(), message);
 }
+
 
 
 void Server::_hundleClientMessage(int ClientFd)

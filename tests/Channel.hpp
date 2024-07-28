@@ -24,6 +24,8 @@ class Channel
 
 				Channel &		operator=( Channel const & rhs );
 
+				void	prodcastToChannel(std::string &message, User *client);
+
 			private:
 				std::string _name;
 				std::vector<User *> _users;
