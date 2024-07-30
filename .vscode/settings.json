@@ -64,6 +64,7 @@
         "utility": "cpp",
         "typescript.tsserver.maxTsServerIdleTime": "600000",
         "editor.folding": "false",
-        "cpp.memoryLimit": "8192"
+        "cpp.memoryLimit": "8192",
+        "editor.renderWhitespace": "all"
     }
 }

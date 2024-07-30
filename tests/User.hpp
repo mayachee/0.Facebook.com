@@ -25,18 +25,22 @@ class User
 		string getUserName() const;
 		string getNickName() const;
 		string getIpAdresse() const;
+		bool getOperator() const;
 		int getFd() const;
+
 		// 
-		void setFd(int &fd);
 		void setUserName(const string &userName);
 		void setNickName(const string &nickName);
 		void setIpAdresse(const string &ipAdresse);
+		void setOperator(bool op);
+		void setFd(int &fd);
 
 
 		User &		operator=( User const & rhs );
 
 	private:
 		int _fd;
+		bool _operators;
 		string _userName;
 		string _nickName;
 		string _ipAdresse;

@@ -4,18 +4,13 @@
 ** ------------------------------- CONSTRUCTOR --------------------------------
 */
 
-User::User()
+User::User() : _fd(0) , _userName("user"), _nickName("nick"), _ipAdresse("0.0.0.0"), _operators(false)
 {
 }
 
 User::User(int fd, const string &userName, const string &nickName) : _fd(fd), _userName(userName), _nickName(nickName)
 {
 }
-
-User::User( const User & src )
-{
-}
-
 
 /*
 ** -------------------------------- DESTRUCTOR --------------------------------
@@ -38,6 +33,7 @@ User &				User::operator=( User const & rhs )
 		this->_nickName = rhs.getNickName();
 		this->_userName = rhs.getUserName();
 		this->_userName = rhs.getIpAdresse();
+		this->_operators = rhs.getOperator();
 	}
 	return *this;
 }
@@ -73,6 +69,12 @@ string User::getIpAdresse() const
 	return _ipAdresse;
 }
 
+bool User::getOperator() const
+{
+	return _operators;
+}
+
+
 void User::setFd(int &fd)
 {
 	_fd = fd;
@@ -93,6 +95,10 @@ void User::setIpAdresse(const string &ipAdresse)
 	_ipAdresse = ipAdresse;
 }
 
+void User::setOperator(bool op)
+{
+	_operators = op;
+}
 
 /*
 ** --------------------------------- ACCESSOR ---------------------------------

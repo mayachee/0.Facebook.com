@@ -162,8 +162,7 @@ void Server::_hundleMessage(string message, int clientFd)
 	std::istringstream iss(message);
 	string command;
 	User *user;
-	user = _users[clientFd];
-	// user->setFd(clientFd);
+	user = _users[clientFd];;
 	while (iss >> command)
 	{
 		if (command == "PASS")
@@ -181,7 +180,9 @@ void Server::_hundleMessage(string message, int clientFd)
 		{
 			string nickName;
 			iss >> nickName;
+			string msgNick = ":" + user->getNickName() + "!" + user->getUserName() + "@" + "0.0.0.0.IP NICK :" + nickName + "\r\n";
 			user->setNickName(nickName);
+			send(clientFd, msgNick.c_str(), msgNick.size(), 0);
 		}
 		else if (command == "USER")
 		{
@@ -197,6 +198,8 @@ void Server::_hundleMessage(string message, int clientFd)
 			string channelName;
 			iss >> channelName;
 			_channels[channelName] = Channel(channelName);
+			bool op = (_channels.find(channelName) == _channels.end());
+
 			Channel& channel = _channels[channelName];
 			channel.addUser(user);
 			string joinMsg = ":" + user->getNickName() + "!" + user->getUserName() + "@" + user->getIpAdresse() + ".IP JOIN " + channelName + " * :realname\r\n";
@@ -229,15 +232,49 @@ void Server::_hundleMessage(string message, int clientFd)
 				map<int , User *>::iterator it = _users.begin();
 				while (it != _users.end())
 				{
-					User *user = it->second;
-					if(user->getNickName() == recipent)
+					User *use = it->second;
+					if(use->getNickName() == recipent)
 					{
-						string prvMsg = ":" + user->getNickName() + "!" + user->getUserName() + "@" + user->getIpAdresse() + ".IP PRIVMSG " + recipent + "\r\n";
-						send(user->getFd(), prvMsg.c_str(), prvMsg.size(), 0);
+						string message;
+						iss >> message;
+						string prvMsg = ":" + user->getNickName() + "!" + user->getUserName() + "@" + user->getIpAdresse() + ".IP PRIVMSG " + recipent + " " +  message + "\r\n";
+						send(use->getFd(), prvMsg.c_str(), prvMsg.size(), 0);
 					}
 					++it;
 				}
 			}
+		}
+		else if (command == "WHO")
+		{
+			string channelName;
+			iss >> channelName;
+
+			if (_channels.find(channelName) != _channels.end())
+			{
+				Channel &channel = _channels[channelName];
+				vector<User *> users = channel.getUsers();
+				string msg = ":127.0.0.1 353 " + user->getNickName() + " = " + channelName + " :";
+				for(vector<User *>::iterator it = users.begin() ; it != users.end() ; ++it)
+				{
+					User *use = *it;
+					msg = msg + use->getNickName() + " ";
+				}
+				msg = msg + "\r\n";
+				send(user->getFd(), msg.c_str(), msg.size(), 0);
+				for(vector<User *>::iterator it = users.begin() ; it != users.end() ; ++it)
+				{
+					User *use = *it;
+					string sendNickName = ":127.0.0.1 354 " + user->getNickName() + " 152 " + channelName + " " + use->getNickName() + " " + use->getIpAdresse() + ".IP * .127.0.0.1";
+
+				}
+				string endList;
+				endList = ":127.0.0.1 315 " + user->getNickName() + " " + channelName + " :End of /WHO list.\r\n";
+				send(user->getFd(), endList.c_str(), endList.size(), 0);
+			}
+		}
+		else if (command == "MODE")
+		{
+			if 
 		}
 		
 	}
@@ -264,13 +301,7 @@ void Server::_hundleClientMessage(int ClientFd)
 	{
 		str[bytesReceived] = '\0';
 		_hundleMessage(str, ClientFd);
-		// std::cout << "Received: " << str  << "THE end" << std::endl;
-		// if (send(ClientFd, str, bytesReceived, 0) == -1)
-		// {
-		// 	std::cerr << "Failed to send message" << std::endl;
-		// }
 	}
-	// _authentification()
 }
 
 void Server::_createServer(string port)
