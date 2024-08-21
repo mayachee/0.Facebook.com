@@ -272,15 +272,140 @@ void Server::_hundleMessage(string message, int clientFd)
 				send(user->getFd(), endList.c_str(), endList.size(), 0);
 			}
 		}
-		else if (command == "MODE")
+		else if (command == "KICK")
 		{
-			if 
+			string channelName, nickName;
+			iss >> channelName;
+			iss >> nickName;
+			if (_channels.find(channelName) != _channels.end())
+			{
+				Channel &channel = _channels[channelName];
+				vector<User *> users = channel.getUsers();
+				for(vector<User *>::iterator it = users.begin() ; it != users.end() ; ++it)
+				{
+					User *use = *it;
+					if (use->getNickName() == nickName)
+					{
+						string kickMsg = ":" + user->getNickName() + "!" + user->getUserName() + "@" + user->getIpAdresse() + ".IP KICK " + channelName + " " + nickName + " :Kicked by " + user->getNickName() + "\r\n";
+						send(use->getFd(), kickMsg.c_str(), kickMsg.size(), 0);
+						channel.removeUser(use);
+					}
+				}
+			}
 		}
-		
-	}
+		else if (command == "QUIT")
+		{
+			string msg;
+			iss >> msg;
+			string quitMsg = ":" + user->getNickName() + "!" + user->getUserName() + "@" + user->getIpAdresse() + ".IP QUIT :" + msg + "\r\n";
+			send(user->getFd(), quitMsg.c_str(), quitMsg.size(), 0);
+			close(user->getFd());
+			FD_CLR(user->getFd(), &_masterSet);
+			_clients.erase(std::remove(_clients.begin(),_clients.end(), user->getFd()), _clients.end());
+			_authenticated.erase(user->getFd());
+		}
+		else if (command == "PART")
+		{
+			string channelName;
+			iss >> channelName;
+			if (_channels.find(channelName) != _channels.end())
+			{
+				Channel &channel = _channels[channelName];
+				vector<User *> users = channel.getUsers();
+				for(vector<User *>::iterator it = users.begin() ; it != users.end() ; ++it)
+				{
+					User *use = *it;
+					if (use->getNickName() == user->getNickName())
+					{
+						string partMsg = ":" + user->getNickName() + "!" + user->getUserName() + "@" + user->getIpAdresse() + ".IP PART " + channelName + " :Leaving channel\r\n";
+					}
+				}
+			}
+		}
+		else if (command == "OPER")
+		{
+			string userName, password;
+			iss >> userName;
+			iss >> password;
+			if (userName == "admin" && password == "admin")
+			{
+				user->setOperator(true);
+				string operMsg = ": " + user->getNickName() + "!" + user->getUserName() + "@" +
+				user->getIpAdresse() + ".IP MODE " + user->getNickName() + " +o\r\n";
+				send(user->getFd(), operMsg.c_str(), operMsg.size(), 0);
+			}
+		}
+		else if (command == "LIST")
+		{
+			list(*user);
+		}
+		}
+// 	else if (command == "MODE")
+// 	{
+// 		string target;
+// 		string mode;
+// 		iss >> target >> mode;
+
+// 		if (_channels.find(target) != _channels.end()) // target is a channel
+// 		{
+// 			Channel &channel = _channels[target];
+// 			if (mode[0] == '+') // adding a mode
+// 			{
+// 				channel.addMode(mode.substr(1));
+// 			}
+// 			else if (mode[0] == '-') // removing a mode
+// 			{
+// 				channel.removeMode(mode.substr(1));
+// 			}
+// 		}
+// 		else // target is a user
+// 		{
+// 			for (std::vector<User*>::iterator it = _users.begin(); it != _users.end(); ++it)
+// 			{
+// 				User* user = *it;
+// 				if (user->getNickName() == target)
+// 				{
+// 					if (mode[0] == '+') // adding a mode
+// 					{
+// 						user->addMode(mode.substr(1));
+// 					}
+// 					else if (mode[0] == '-') // removing a mode
+// 					{
+// 						user->removeMode(mode.substr(1));
+// 					}
+// 					break;
+// 				}
+// 			}
+// 		}
+// 	}
+ }
+
+ void Server::list(User& user)
+{
+    send_reply(321, user, "Channel", "Users Name");
+
+    for (map<string, Channel>::iterator it = _channels.begin(); it != _channels.end(); it++)
+    {
+        std::stringstream ss;
+        ss << "#" << it->first << " " << it->second.count_membres();
+        send_reply(322, user, ss.str(), it->second.get_topic());
+    }
+
+    send_reply(323, user, "", "End of /LIST");
 }
 
+void Server::send_reply(int code, User& client, const std::string& arg1, const std::string& arg2)
+{
+     std::stringstream ss;
+    ss << ":" << code << " " << arg1 << " " << arg2 << "\r\n";
+    std::string msg = ss.str();
 
+    // Assuming Client has a method getFd() that returns a file descriptor
+    int fd = client.getFd();
+
+    // Send the message to the client
+    send(fd, msg.c_str(), msg.size(), 0);
+}
 
 void Server::_hundleClientMessage(int ClientFd)
 {
@@ -300,6 +425,7 @@ void Server::_hundleClientMessage(int ClientFd)
 	else
 	{
 		str[bytesReceived] = '\0';
+		// cout MM /
 		_hundleMessage(str, ClientFd);
 	}
 }

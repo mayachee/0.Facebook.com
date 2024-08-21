@@ -39,9 +39,12 @@ class Server
 		Server( Server const & src );
 		~Server();
 		void start(string port, string password);
+		// void	send_err(int code, User &sender, std::string arg1, std::string msg);
 
 		Server &		operator=( Server const & rhs );
+		void list(User& user);
 
+		void send_reply(int code, User& client, const std::string& arg1, const std::string& arg2);
 	private:
 		fd_set _masterSet;
 		fd_set _readSet;

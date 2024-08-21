@@ -24,5 +24,17 @@
 | Notice  | The NOTICE command is used to send notices between users, as well as to send notices to channels. The difference between NOTICE and PRIVMSG is that automatic replies must never be sent in response to a NOTICE message. |
 
 
+//  ./IRC 6667 123456789
+
+i (Invisible): User becomes invisible. They are not shown in channel lists or user queries.
+o (Operator): User becomes an IRC operator with administrative privileges.
+
+b: Ban. This mode is used to ban certain users from a channel.
+k: Key. This mode sets a 'key' or password for the channel.
+o: Operator. This mode gives a user operator status in the channel.
+p: Private. This mode makes the channel private.
+s: Secret. This mode makes the channel secret.
+t: Topic. This mode allows only channel operators to change the channel topic.
+v: Voice. This mode allows a user to speak in a moderated channel.
 
 

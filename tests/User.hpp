@@ -28,22 +28,23 @@ class User
 		bool getOperator() const;
 		int getFd() const;
 
+		int 		get_socket();
+
 		// 
+		void setFd(int &fd);
 		void setUserName(const string &userName);
 		void setNickName(const string &nickName);
 		void setIpAdresse(const string &ipAdresse);
 		void setOperator(bool op);
-		void setFd(int &fd);
-
 
 		User &		operator=( User const & rhs );
 
 	private:
 		int _fd;
-		bool _operators;
 		string _userName;
 		string _nickName;
-		string _ipAdresse;
+		std::string _ipAdresse;
+    	bool _operators;
 	
 
 };

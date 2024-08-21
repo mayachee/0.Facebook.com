@@ -26,8 +26,13 @@ class Channel
 
 				void	prodcastToChannel(std::string &message, User *client);
 
+				void	prodcastToChannel(std::string &message);
+				
+			    int count_membres();
+    			std::string get_topic();
 			private:
 				std::string _name;
+				 std::string _topic; // new member variable for the topic
 				std::vector<User *> _users;
 		
 

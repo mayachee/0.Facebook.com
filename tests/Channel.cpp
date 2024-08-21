@@ -88,6 +88,15 @@ std::vector<User *> Channel::getUsers() const
 }
 
 
+int Channel::count_membres() {
+    return _users.size();
+}
+
+std::string Channel::get_topic() {
+    // Replace with your actual implementation
+    return _topic; // assuming topic is a string variable holding the topic of the channel
+}
+
 /*
 ** --------------------------------- ACCESSOR ---------------------------------
 */
