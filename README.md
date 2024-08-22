@@ -37,4 +37,10 @@ s: Secret. This mode makes the channel secret.
 t: Topic. This mode allows only channel operators to change the channel topic.
 v: Voice. This mode allows a user to speak in a moderated channel.
 
+ i: Set/remove Invite-only channel
+· t: Set/remove the restrictions of the TOPIC command to channel
+operators
+· k: Set/remove the channel key (password)
+· o: Give/take channel operator privilege
+· l: Set/remove the user limit to channel
 

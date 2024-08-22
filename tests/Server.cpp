@@ -339,45 +339,96 @@ void Server::_hundleMessage(string message, int clientFd)
 		{
 			list(*user);
 		}
-		}
-// 	else if (command == "MODE")
-// 	{
-// 		string target;
-// 		string mode;
-// 		iss >> target >> mode;
+		else if (command == "MODE")
+		{
+    string target;
+    string mode;
+    iss >> target >> mode;
 
-// 		if (_channels.find(target) != _channels.end()) // target is a channel
-// 		{
-// 			Channel &channel = _channels[target];
-// 			if (mode[0] == '+') // adding a mode
-// 			{
-// 				channel.addMode(mode.substr(1));
-// 			}
-// 			else if (mode[0] == '-') // removing a mode
-// 			{
-// 				channel.removeMode(mode.substr(1));
-// 			}
-// 		}
-// 		else // target is a user
-// 		{
-// 			for (std::vector<User*>::iterator it = _users.begin(); it != _users.end(); ++it)
-// 			{
-// 				User* user = *it;
-// 				if (user->getNickName() == target)
-// 				{
-// 					if (mode[0] == '+') // adding a mode
-// 					{
-// 						user->addMode(mode.substr(1));
-// 					}
-// 					else if (mode[0] == '-') // removing a mode
-// 					{
-// 						user->removeMode(mode.substr(1));
-// 					}
-// 					break;
-// 				}
-// 			}
-// 		}
-// 	}
+    if (_channels.find(target) != _channels.end()) // target is a channel
+    {
+		std::cout << "ffff" << target << std:endl;
+
+        Channel &channel = _channels[target];
+        if (mode[0] == '+') // adding a mode
+        {
+            if (mode[1] == 'l') // setting a user limit
+            {
+                int limit;
+                iss >> limit;
+                channel.setUserLimit(limit);
+            }
+	        else if (mode[1] == 'i') // setting a channel to invite-only
+			{
+				channel.setInviteOnly();
+			}
+			else if (mode[1] == 't') // restricting TOPIC command to operators
+			{
+				channel.restrictTopic();
+			}
+			else  if (mode[1] == 'k') // setting a channel key
+			{
+				std::string newKey;
+				iss >> newKey;
+				channel.setKey(newKey);
+			}
+			else if (mode[1] == 'v') // giving a user voice
+			{
+				std::string user;
+				iss >> user;
+				channel.giveVoice(user);
+			}
+		    else if (mode[1] == 'o') // giving a user operator privileges
+			{
+				std::string user;
+				iss >> user;
+				channel.addOperator(user);
+			}
+            else
+            {
+                channel.addMode(mode.substr(1));
+            }
+        }
+        else if (mode[0] == '-') // removing a mode
+        {
+            if (mode[1] == 'l') // removing a user limit
+            {
+                channel.removeUserLimit();
+            }
+		    else if (mode[1] == 'i') // removing invite-only status from a channel
+			{
+				channel.removeInviteOnly();
+			}
+			else if (mode[1] == 't') // removing restriction on TOPIC command
+			{
+				channel.removeTopicRestriction();
+			}
+			else if (mode[1] == 'k') // removing a channel key
+			{
+				channel.removeKey();
+			}
+			else if (mode[1] == 'v') // removing a user's voice
+			{
+				std::string user;
+				iss >> user;
+				channel.removeVoice(user);
+			}
+			else if (mode[1] == 'o') // taking away a user's operator privileges
+			{
+				std::string user;
+				iss >> user;
+				channel.removeOperator(user);
+			}		
+            else
+            {
+                channel.removeMode(mode.substr(1));
+            }
+        }
+    }
+    // ... existing code ...
+		}
+
+}
  }
 
  void Server::list(User& user)
