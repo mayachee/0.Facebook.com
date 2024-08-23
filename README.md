@@ -26,21 +26,13 @@
 
 //  ./IRC 6667 123456789
 
-i (Invisible): User becomes invisible. They are not shown in channel lists or user queries.
-o (Operator): User becomes an IRC operator with administrative privileges.
+    · i: Set/remove Invite-only channel
 
-b: Ban. This mode is used to ban certain users from a channel.
-k: Key. This mode sets a 'key' or password for the channel.
-o: Operator. This mode gives a user operator status in the channel.
-p: Private. This mode makes the channel private.
-s: Secret. This mode makes the channel secret.
-t: Topic. This mode allows only channel operators to change the channel topic.
-v: Voice. This mode allows a user to speak in a moderated channel.
+    · t: Set/remove the restrictions of the TOPIC command to channel operators
 
- i: Set/remove Invite-only channel
-· t: Set/remove the restrictions of the TOPIC command to channel
-operators
-· k: Set/remove the channel key (password)
-· o: Give/take channel operator privilege
-· l: Set/remove the user limit to channel
+    · k: Set/remove the channel key (password)
+
+    · o: Give/take channel operator privilege
+
+    · l: Set/remove the user limit to channel
 

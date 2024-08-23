@@ -56,18 +56,6 @@ class Channel
 			return key;
 		}
 
-		void giveVoice(const std::string& user) {
-			voice_users.insert(user);
-		}
-
-		void removeVoice(const std::string& user) {
-			voice_users.erase(user);
-		}
-
-		bool hasVoice(const std::string& user) const {
-			return voice_users.find(user) != voice_users.end();
-		}
-
 		void addOperator(const std::string& user) {
 			operators.insert(user);
 		}
@@ -106,9 +94,10 @@ class Channel
 				
 			    int count_membres();
     			std::string get_topic();
+				void setTopic(const std::string& newTopic);
 			private:
 				std::string _name;
-				 std::string _topic; // new member variable for the topic
+				std::string _topic; // new member variable for the topic
 				std::vector<User *> _users;
 		
 

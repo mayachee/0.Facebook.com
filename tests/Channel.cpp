@@ -97,6 +97,10 @@ std::string Channel::get_topic() {
     return _topic; // assuming topic is a string variable holding the topic of the channel
 }
 
+void Channel::setTopic(const std::string& newTopic) {
+	_topic = newTopic;
+}
+
 /*
 ** --------------------------------- ACCESSOR ---------------------------------
 */

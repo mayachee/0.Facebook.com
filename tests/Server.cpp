@@ -201,6 +201,30 @@ void Server::_hundleMessage(string message, int clientFd)
 			bool op = (_channels.find(channelName) == _channels.end());
 
 			Channel& channel = _channels[channelName];
+			if (channel.isInviteOnly())
+			{
+				string response = "invite only";
+				send(clientFd, response.c_str(), response.size(), 0);
+			}
+			if (channel.getUserLimit())
+			{
+				if (channel.count_membres() >= channel.getUserLimit())
+				{
+					string response = "Channel is full";
+					send(clientFd, response.c_str(), response.size(), 0);
+				}
+			}
+			// if (channel.getKey())
+			// {
+			// 	string key;
+			// 	iss >> key;
+			// 	if (key != channel.getKey())
+			// 	{
+			// 		string response = "Wrong key";
+			// 		send(clientFd, response.c_str(), response.size(), 0);
+			// 	}
+			// }
+
 			channel.addUser(user);
 			string joinMsg = ":" + user->getNickName() + "!" + user->getUserName() + "@" + user->getIpAdresse() + ".IP JOIN " + channelName + " * :realname\r\n";
 			send(clientFd, joinMsg.c_str(), joinMsg.size(), 0);
@@ -339,15 +363,37 @@ void Server::_hundleMessage(string message, int clientFd)
 		{
 			list(*user);
 		}
+		else if (command == "TOPIC")
+		{
+			string channelName;
+			iss >> channelName;
+			if (_channels.find(channelName) != _channels.end())
+			{
+				Channel &channel = _channels[channelName];
+				if (channel.isTopicRestricted() && !channel.isOperator(user->getNickName()))
+				{
+					string response = "403 " + user->getNickName() + " :You're not an operator of this channel.\r\n";
+					send(user->getFd(), response.c_str(), response.size(), 0);
+				}
+				else {
+					string newTopic;
+					iss >> newTopic;
+					channel.setTopic(newTopic);
+
+					string topicMsg = ":" + user->getNickName() + "!" + user->getUserName() + "@" + user->getIpAdresse() + ".IP TOPIC " + channelName + " :" + newTopic + "\r\n";
+				}
+			}
+		}
 		else if (command == "MODE")
 		{
     string target;
     string mode;
     iss >> target >> mode;
+	std::cout << mode << std::endl;
 
     if (_channels.find(target) != _channels.end()) // target is a channel
     {
-		std::cout << "ffff" << target << std:endl;
+		std::cout << "ffff" << target << std::endl;
 
         Channel &channel = _channels[target];
         if (mode[0] == '+') // adding a mode
@@ -371,12 +417,6 @@ void Server::_hundleMessage(string message, int clientFd)
 				std::string newKey;
 				iss >> newKey;
 				channel.setKey(newKey);
-			}
-			else if (mode[1] == 'v') // giving a user voice
-			{
-				std::string user;
-				iss >> user;
-				channel.giveVoice(user);
 			}
 		    else if (mode[1] == 'o') // giving a user operator privileges
 			{
@@ -406,12 +446,6 @@ void Server::_hundleMessage(string message, int clientFd)
 			else if (mode[1] == 'k') // removing a channel key
 			{
 				channel.removeKey();
-			}
-			else if (mode[1] == 'v') // removing a user's voice
-			{
-				std::string user;
-				iss >> user;
-				channel.removeVoice(user);
 			}
 			else if (mode[1] == 'o') // taking away a user's operator privileges
 			{
