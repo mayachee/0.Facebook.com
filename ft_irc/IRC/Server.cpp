@@ -48,13 +48,13 @@ void   Server::setupserver(){
 void Server::run(){
     setupserver();
     while(1){
-        int pollcount = poll(&pollfds[0], pollfds.size(), 1);
+        int pollcount = poll(&pollfds[0], pollfds.size(), -1);
         if(pollcount < 0){
             cerr << "Failed to poll\n";
             break; 
         }
         for(size_t i = 0; i < pollfds.size(); i++){
-            if(pollfds[i].revents && POLLIN){
+            if(pollfds[i].revents & POLLIN){
                 if(pollfds[i].fd == socketD)
                     acceptNewClient();
                 else 
@@ -63,6 +63,28 @@ void Server::run(){
         }
     }
 }
+// int Server::checkpassword(int fd){
+//     char buffer[512];
+//     memset(buffer, 0, sizeof(buffer));
+//     int nbytes = recv(fd, buffer, sizeof(buffer)- 1, 0);
+//     buffer[nbytes] = '\0';
+//     string message = buffer;
+//     std::stringstream iss(buffer);
+//     iss << message;
+//     string rec;
+//     cout << buffer;
+//     cout << message;
+//     cout << "here2\n";
+//     while (std::getline(iss, rec, '\n')){
+//         cout << "here3\n";
+//             cout << rec;
+//             if (!rec.compare( 0, 3, _password)){
+//                 cout << rec << endl;
+//                 return 1;
+//             }
+//     }
+//     return 0;
+// }
 void Server::acceptNewClient(){
     struct sockaddr_in client_addr;
     memset(&client_addr, 0, sizeof(client_addr));
@@ -75,12 +97,11 @@ void Server::acceptNewClient(){
     else 
         cout << "server accept client >> " << clientFd << endl;
     fcntl(clientFd, F_SETFL, O_NONBLOCK);
-    struct pollfd pfd;
-    pfd.fd = clientFd;
-    pfd.events = POLLIN;
-    pfd.revents = 0;
-    pollfds.push_back(pfd);
-    clients[clientFd] = "";
+        struct pollfd pfd;
+        pfd.fd = clientFd;
+        pfd.events = POLLIN | POLLOUT;
+        pollfds.push_back(pfd);
+        clients[clientFd] = "";
 }
 
 void Server::handleClientMessage(int clientfd){
@@ -88,18 +109,37 @@ void Server::handleClientMessage(int clientfd){
     memset(buffer, 0, sizeof(buffer));
     int nbytes = recv(clientfd, buffer, sizeof(buffer)- 1, 0);
 
-    if(nbytes <= 0){
-        if(nbytes == 0)
-            cout << "Client disconnected: " << clientfd << endl;
-        else
-                cerr << "Failed recv\n";
+    if(nbytes <= 0)
             removeclient(clientfd);
-        }
     else{
         buffer[nbytes] = '\0';
         string message = buffer;
-        cout << "Received message from client " << clientfd << ": " << message ;
-        send(clientfd, message.c_str(), message.length(),0);
+        std::stringstream iss;
+        iss << message;
+        string rec;
+        while (std::getline(iss, rec, '\n')){
+            // cout << rec;
+            if (!rec.compare(0 , 4, "PASS")){
+                cout << "password\n";
+                std::stringstream iss;
+                string skip , pass;
+                iss << rec; 
+                iss >> skip >> pass;
+                if (pass.compare(0, _password.length(), _password))
+                    removeclient(clientfd);
+                ////// check password wash valid ila kan 4andir wa7d flag rado true ;
+            }
+            else if (!rec.compare(0 , 4, "NICK")){
+                cout << "nick\n";
+
+
+            }
+            else if (!rec.compare(0 , 4, "USER")){
+                cout << "user\n";
+
+            }
+        }
+        // send(clientfd, message.c_str(), message.length(),0);
     }
 }
 
@@ -108,6 +148,7 @@ void Server::removeclient(int clientfd){
     for(vector<struct pollfd>::iterator it = pollfds.begin(); it != pollfds.end(); it++){
         if(it->fd == clientfd){
             pollfds.erase(it);
+            cout << "Client disconnected: " << clientfd << endl;
             break;
         }
     }

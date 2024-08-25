@@ -11,6 +11,7 @@
 #include <sys/poll.h>
 #include <vector>
 #include <map>
+#include <sstream>
 
 using std::string;
 using std::cout;
@@ -20,7 +21,13 @@ using std::endl;
 using std::map;
 using std::vector;
 
-
+class client{
+    private:
+        string nickname;
+        string username;
+        bool flag;
+    
+};
 class Server {
     public:
         Server(int, const string &);
@@ -30,6 +37,7 @@ class Server {
         void acceptNewClient();
         void handleClientMessage(int);
         void removeclient(int);
+        int checkpassword(int);
 
     private:
         
