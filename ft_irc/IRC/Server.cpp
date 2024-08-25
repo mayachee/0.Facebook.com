@@ -63,28 +63,7 @@ void Server::run(){
         }
     }
 }
-// int Server::checkpassword(int fd){
-//     char buffer[512];
-//     memset(buffer, 0, sizeof(buffer));
-//     int nbytes = recv(fd, buffer, sizeof(buffer)- 1, 0);
-//     buffer[nbytes] = '\0';
-//     string message = buffer;
-//     std::stringstream iss(buffer);
-//     iss << message;
-//     string rec;
-//     cout << buffer;
-//     cout << message;
-//     cout << "here2\n";
-//     while (std::getline(iss, rec, '\n')){
-//         cout << "here3\n";
-//             cout << rec;
-//             if (!rec.compare( 0, 3, _password)){
-//                 cout << rec << endl;
-//                 return 1;
-//             }
-//     }
-//     return 0;
-// }
+
 void Server::acceptNewClient(){
     struct sockaddr_in client_addr;
     memset(&client_addr, 0, sizeof(client_addr));
@@ -114,35 +93,67 @@ void Server::handleClientMessage(int clientfd){
     else{
         buffer[nbytes] = '\0';
         string message = buffer;
-        std::stringstream iss;
-        iss << message;
-        string rec;
-        while (std::getline(iss, rec, '\n')){
-            // cout << rec;
-            if (!rec.compare(0 , 4, "PASS")){
-                cout << "password\n";
-                std::stringstream iss;
-                string skip , pass;
-                iss << rec; 
-                iss >> skip >> pass;
-                if (pass.compare(0, _password.length(), _password))
-                    removeclient(clientfd);
-                ////// check password wash valid ila kan 4andir wa7d flag rado true ;
-            }
-            else if (!rec.compare(0 , 4, "NICK")){
-                cout << "nick\n";
-
-
-            }
-            else if (!rec.compare(0 , 4, "USER")){
-                cout << "user\n";
-
-            }
-        }
-        // send(clientfd, message.c_str(), message.length(),0);
+        check_buffer(message, clientfd);
+        // std::stringstream iss;
+        // iss << message;
+        // string rec;
+        // while (std::getline(iss, rec, '\n')){
+        //     if (!rec.compare(0 , 4, "PASS")){
+        //         std::stringstream iss;
+        //         string skip , pass;
+        //         iss << rec; 
+        //         iss >> skip >> pass;
+        //         if (pass.compare(0, _password.length(), _password))
+        //             removeclient(clientfd);
+        //     }
+        //     else if (!rec.compare(0 , 4, "NICK")){
+        //         std::stringstream iss;
+        //         string skip , pass;
+        //         iss << rec; 
+        //         iss >> skip >> pass;
+        //         Client.set_nick(pass);
+        //     }
+        //     else if (!rec.compare(0 , 4, "USER")){
+        //         std::stringstream iss;
+        //         string skip , pass;
+        //         iss << rec; 
+        //         iss >> skip >> pass;
+        //         Client.set_user(pass);
+        //     }
+        // }
     }
 }
 
+void Server::check_buffer(string message, int clientfd){
+    Client Client;
+    std::stringstream iss;
+    iss << message;
+    string rec;
+    while (std::getline(iss, rec, '\n')){
+        if (!rec.compare(0 , 4, "PASS")){
+            std::stringstream iss;
+            string skip , pass;
+            iss << rec; 
+            iss >> skip >> pass;
+            if (pass.compare(0, _password.length(), _password))
+                removeclient(clientfd);
+        }
+        else if (!rec.compare(0 , 4, "NICK")){
+            std::stringstream iss;
+            string skip , pass;
+            iss << rec; 
+            iss >> skip >> pass;
+            Client.set_nick(pass);
+        }
+        else if (!rec.compare(0 , 4, "USER")){
+            std::stringstream iss;
+            string skip , pass;
+            iss << rec; 
+            iss >> skip >> pass;
+            Client.set_user(pass);
+        }
+    }
+}
 void Server::removeclient(int clientfd){
     close(clientfd);
     for(vector<struct pollfd>::iterator it = pollfds.begin(); it != pollfds.end(); it++){

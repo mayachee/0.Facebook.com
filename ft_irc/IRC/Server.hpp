@@ -12,6 +12,7 @@
 #include <vector>
 #include <map>
 #include <sstream>
+#include "Client.hpp"
 
 using std::string;
 using std::cout;
@@ -21,13 +22,6 @@ using std::endl;
 using std::map;
 using std::vector;
 
-class client{
-    private:
-        string nickname;
-        string username;
-        bool flag;
-    
-};
 class Server {
     public:
         Server(int, const string &);
@@ -37,8 +31,7 @@ class Server {
         void acceptNewClient();
         void handleClientMessage(int);
         void removeclient(int);
-        int checkpassword(int);
-
+        void check_buffer(string, int);
     private:
         
         int socketD;
