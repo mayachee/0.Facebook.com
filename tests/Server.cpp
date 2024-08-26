@@ -272,10 +272,10 @@ void Server::_hundleMessage(string message, int clientFd)
 				send(user->getFd(), endList.c_str(), endList.size(), 0);
 			}
 		}
-		else if (command == "MODE")
-		{
-			if 
-		}
+		// else if (command == "MODE")
+		// {
+		// 	if 
+		// }
 		
 	}
 }
