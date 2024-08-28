@@ -27,6 +27,7 @@ class User
 		string getIpAdresse() const;
 		bool getOperator() const;
 		int getFd() const;
+		bool getSigned() const;
 
 		// 
 		void setUserName(const string &userName);
@@ -34,6 +35,7 @@ class User
 		void setIpAdresse(const string &ipAdresse);
 		void setOperator(bool op);
 		void setFd(int &fd);
+		void setSigned(bool signedUser);
 
 
 		User &		operator=( User const & rhs );
@@ -44,6 +46,9 @@ class User
 		string _userName;
 		string _nickName;
 		string _ipAdresse;
+		bool _signed;
+		bool _nick;
+		bool _user;
 	
 
 };

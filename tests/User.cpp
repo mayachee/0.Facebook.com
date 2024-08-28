@@ -4,7 +4,8 @@
 ** ------------------------------- CONSTRUCTOR --------------------------------
 */
 
-User::User() : _fd(0) , _userName("user"), _nickName("nick"), _ipAdresse("0.0.0.0"), _operators(false)
+User::User() : _fd(0) , _userName("user"), _nickName("nick"), _ipAdresse("0.0.0.0"), _operators(false), _signed(false), _nick(false), _user(false) 
+
 {
 }
 
@@ -34,6 +35,9 @@ User &				User::operator=( User const & rhs )
 		this->_userName = rhs.getUserName();
 		this->_userName = rhs.getIpAdresse();
 		this->_operators = rhs.getOperator();
+		this->_signed = rhs.getSigned();
+		this->_nick = rhs._nick;
+		this->_user = rhs._user;
 	}
 	return *this;
 }
@@ -74,6 +78,20 @@ bool User::getOperator() const
 	return _operators;
 }
 
+bool User::getSigned() const
+{
+	return _signed;
+}
+
+bool User::getNick() const
+{
+	return _nick;
+}
+
+bool User::getUser() const
+{
+	return _user;
+}
 
 void User::setFd(int &fd)
 {
@@ -98,6 +116,21 @@ void User::setIpAdresse(const string &ipAdresse)
 void User::setOperator(bool op)
 {
 	_operators = op;
+}
+
+void User::setSigned(bool signedUser)
+{
+	_signed = signedUser;
+}
+
+void User::setNick(bool nick)
+{
+	_nick = nick;
+}
+
+void User::setUser(bool user)
+{
+	_user = user;
 }
 
 /*

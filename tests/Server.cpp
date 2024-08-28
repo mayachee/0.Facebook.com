@@ -127,6 +127,7 @@ void Server::_hundleNewConnection(int socketFd)
 	if (clientfd > _maxFd) 
 		_maxFd = clientfd;
 	cout << "New connection for the socket :" << clientfd << endl;
+	
 	}
 	catch(const std::exception& e)
 	{
@@ -171,9 +172,26 @@ void Server::_hundleMessage(string message, int clientFd)
 				iss >> password;
 				if (password != _password)
 				{
-					string response = "The password is incorrect \n";
+					std::stringstream ss;
+					ss << user->getFd();
+					string response = ss.str() + ": 464 The password is incorrect\r\n";
 					send(clientFd, response.c_str(), response.size(), 0);
 					break ;
+				}
+				else if (user->getSigned() == true)
+				{
+					std::stringstream ss;
+					ss << user->getFd();
+					string response = ss.str() + ": 462 You may not reregister\r\n";
+					send(clientFd, response.c_str(), response.size(), 0);
+				}
+				else
+				{
+					user->setSigned(true);
+					std::stringstream ss;
+					ss << user->getFd();
+					string response = ss.str() + ": 001 Welcome to the 0.Facebook\r\n";
+					send(clientFd, response.c_str(), response.size(), 0);
 				}
 			}
 		else if (command == "NICK")
@@ -183,6 +201,7 @@ void Server::_hundleMessage(string message, int clientFd)
 			string msgNick = ":" + user->getNickName() + "!" + user->getUserName() + "@" + "0.0.0.0.IP NICK :" + nickName + "\r\n";
 			user->setNickName(nickName);
 			send(clientFd, msgNick.c_str(), msgNick.size(), 0);
+			user.setNick(true);
 		}
 		else if (command == "USER")
 		{
@@ -192,11 +211,24 @@ void Server::_hundleMessage(string message, int clientFd)
 			iss >> realName;
 			iss >> ipAdresse;
 			user->setIpAdresse(ipAdresse);
+			user->setUser(true);
 		}
 		else if (command == "JOIN")
 		{
+			if (user->getSigned() == false)
+			{
+				string msg = user->getNickName() + " " + command + " : 451 You have not registered\r\n";
+				send(clientFd, msg.c_str(), msg.size(), 0);
+				break ;
+			}
 			string channelName;
 			iss >> channelName;
+			if (channelName[0] != '#')
+			{
+				string msg = user->getNickName() + " " + command + " : 403 Invalid channel name\r\n";
+				send(clientFd, msg.c_str(), msg.size(), 0);
+				break ;
+			}
 			_channels[channelName] = Channel(channelName);
 			bool op = (_channels.find(channelName) == _channels.end());
 
@@ -272,10 +304,12 @@ void Server::_hundleMessage(string message, int clientFd)
 				send(user->getFd(), endList.c_str(), endList.size(), 0);
 			}
 		}
-		// else if (command == "MODE")
-		// {
-		// 	if 
-		// }
+		else
+		{
+			string msg = user->getNickName() + " " + command + " : 421 Unknown command\r\n";
+			send(clientFd, msg.c_str(), msg.size(), 0);
+			return ;
+		}
 		
 	}
 }
@@ -300,6 +334,7 @@ void Server::_hundleClientMessage(int ClientFd)
 	else
 	{
 		str[bytesReceived] = '\0';
+		// cout << "~" << str << "~";
 		_hundleMessage(str, ClientFd);
 	}
 }
@@ -341,6 +376,11 @@ void Server::_createServer(string port)
 	// printChannels();
 	}
 	close(socketFd);
+}
+
+void _checkRegistredUser()
+{
+
 }
 /*
 ** --------------------------------- ACCESSOR ---------------------------------

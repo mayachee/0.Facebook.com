@@ -60,6 +60,8 @@ class Server
 		void _sendMessage();
 		void _brodcastMessage(string ChannelName, string message);
 		void _findChannel();
+		void _checkRegistredUser();
+
 
 		void printChannels() const ;
 };
