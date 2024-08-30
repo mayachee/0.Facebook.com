@@ -166,56 +166,61 @@ void Server::_hundleMessage(string message, int clientFd)
 	user = _users[clientFd];;
 	while (iss >> command)
 	{
-		if (command == "PASS")
+		if (command == "CAP" || command == "LS")
+			continue ;
+		else if (command == "PASS")
+		{
+			string password;
+			iss >> password;
+			if (password != _password)
 			{
-				string password;
-				iss >> password;
-				if (password != _password)
-				{
-					std::stringstream ss;
-					ss << user->getFd();
-					string response = ss.str() + ": 464 The password is incorrect\r\n";
-					send(clientFd, response.c_str(), response.size(), 0);
-					break ;
-				}
-				else if (user->getSigned() == true)
-				{
-					std::stringstream ss;
-					ss << user->getFd();
-					string response = ss.str() + ": 462 You may not reregister\r\n";
-					send(clientFd, response.c_str(), response.size(), 0);
-				}
-				else
-				{
-					user->setSigned(true);
-					std::stringstream ss;
-					ss << user->getFd();
-					string response = ss.str() + ": 001 Welcome to the 0.Facebook\r\n";
-					send(clientFd, response.c_str(), response.size(), 0);
-				}
+				std::stringstream ss;
+				ss << user->getFd();
+				string response = ss.str() + ": 464 The password is incorrect\r\n";
+				send(clientFd, response.c_str(), response.size(), 0);
+				break ;
 			}
+			else if (user->getSigned() == true)
+			{
+				std::stringstream ss;
+				ss << user->getFd();
+				string response = ss.str() + ": 462 You may not reregister\r\n";
+				send(clientFd, response.c_str(), response.size(), 0);
+			}
+			else
+			{
+				user->setSigned(true);
+				std::stringstream ss;
+				ss << (user->getFd() - 3);
+				string response = "ID "  + ss.str() + ": 001 Welcome to the 0.Facebook\r\n";
+				send(clientFd, response.c_str(), response.size(), 0);
+			}
+		}
 		else if (command == "NICK")
 		{
+
 			string nickName;
 			iss >> nickName;
 			string msgNick = ":" + user->getNickName() + "!" + user->getUserName() + "@" + "0.0.0.0.IP NICK :" + nickName + "\r\n";
 			user->setNickName(nickName);
 			send(clientFd, msgNick.c_str(), msgNick.size(), 0);
-			user.setNick(true);
+			user->setNick(true);
 		}
 		else if (command == "USER")
 		{
-			string userName, realName, ipAdresse;
+			string userName, realName, ipAdresse, starZero;
 			iss	>> userName;
 			user->setUserName(userName);
+			iss >> starZero;
 			iss >> realName;
+			user->setRealName(realName);
 			iss >> ipAdresse;
 			user->setIpAdresse(ipAdresse);
 			user->setUser(true);
 		}
 		else if (command == "JOIN")
 		{
-			if (user->getSigned() == false)
+			if (user->getSigned() == false || user->getNick() == false || user->getUser() == false)
 			{
 				string msg = user->getNickName() + " " + command + " : 451 You have not registered\r\n";
 				send(clientFd, msg.c_str(), msg.size(), 0);
@@ -234,7 +239,7 @@ void Server::_hundleMessage(string message, int clientFd)
 
 			Channel& channel = _channels[channelName];
 			channel.addUser(user);
-			string joinMsg = ":" + user->getNickName() + "!" + user->getUserName() + "@" + user->getIpAdresse() + ".IP JOIN " + channelName + " * :realname\r\n";
+			string joinMsg = ":" + user->getNickName() + "!" + user->getUserName() + "@" + user->getIpAdresse() + ".IP JOIN " + channelName + " * :" + user->getRealName() + "\r\n";
 			send(clientFd, joinMsg.c_str(), joinMsg.size(), 0);
 		}
 		else if (command == "PRIVMSG")
@@ -260,7 +265,6 @@ void Server::_hundleMessage(string message, int clientFd)
 			}
 			else
 			{
-
 				map<int , User *>::iterator it = _users.begin();
 				while (it != _users.end())
 				{
@@ -334,7 +338,7 @@ void Server::_hundleClientMessage(int ClientFd)
 	else
 	{
 		str[bytesReceived] = '\0';
-		// cout << "~" << str << "~";
+		cout << "~" << str << "~";
 		_hundleMessage(str, ClientFd);
 	}
 }

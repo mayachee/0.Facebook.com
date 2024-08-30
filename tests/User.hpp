@@ -28,6 +28,9 @@ class User
 		bool getOperator() const;
 		int getFd() const;
 		bool getSigned() const;
+		bool getNick() const;
+		bool getUser() const;
+		string getRealName() const;
 
 		// 
 		void setUserName(const string &userName);
@@ -36,6 +39,9 @@ class User
 		void setOperator(bool op);
 		void setFd(int &fd);
 		void setSigned(bool signedUser);
+		void setNick(bool nick);
+		void setUser(bool user);
+		void setRealName(const string &realName);
 
 
 		User &		operator=( User const & rhs );
@@ -44,6 +50,7 @@ class User
 		int _fd;
 		bool _operators;
 		string _userName;
+		string _realName;
 		string _nickName;
 		string _ipAdresse;
 		bool _signed;

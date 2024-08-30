@@ -93,6 +93,12 @@ bool User::getUser() const
 	return _user;
 }
 
+string User::getRealName() const
+{
+	return _realName;
+}
+
+
 void User::setFd(int &fd)
 {
 	_fd = fd;
@@ -132,6 +138,12 @@ void User::setUser(bool user)
 {
 	_user = user;
 }
+
+void User::setRealName(const string &realName)
+{
+	_realName = realName;
+}
+
 
 /*
 ** --------------------------------- ACCESSOR ---------------------------------
