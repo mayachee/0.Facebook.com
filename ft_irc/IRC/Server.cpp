@@ -1,9 +1,7 @@
 #include"Server.hpp"
 
-Server::Server(int port, const string &password)  : _port(port), _password(password), socketD(-1){
-}
-
-void   Server::setupserver(){
+void   Server::setupserver()
+{
     socketD = socket(AF_INET, SOCK_STREAM, 0);
     if (socketD < 0){
         cerr << "Failed to set up server\n";
@@ -45,7 +43,8 @@ void   Server::setupserver(){
     pollfds.push_back(serverpfd);
     cout << "Waiting for a connection..." << std::endl;
 }
-void Server::run(){
+void Server::run()
+{
     setupserver();
     while(1){
         int pollcount = poll(&pollfds[0], pollfds.size(), -1);
@@ -94,33 +93,6 @@ void Server::handleClientMessage(int clientfd){
         buffer[nbytes] = '\0';
         string message = buffer;
         check_buffer(message, clientfd);
-        // std::stringstream iss;
-        // iss << message;
-        // string rec;
-        // while (std::getline(iss, rec, '\n')){
-        //     if (!rec.compare(0 , 4, "PASS")){
-        //         std::stringstream iss;
-        //         string skip , pass;
-        //         iss << rec; 
-        //         iss >> skip >> pass;
-        //         if (pass.compare(0, _password.length(), _password))
-        //             removeclient(clientfd);
-        //     }
-        //     else if (!rec.compare(0 , 4, "NICK")){
-        //         std::stringstream iss;
-        //         string skip , pass;
-        //         iss << rec; 
-        //         iss >> skip >> pass;
-        //         Client.set_nick(pass);
-        //     }
-        //     else if (!rec.compare(0 , 4, "USER")){
-        //         std::stringstream iss;
-        //         string skip , pass;
-        //         iss << rec; 
-        //         iss >> skip >> pass;
-        //         Client.set_user(pass);
-        //     }
-        // }
     }
 }
 
