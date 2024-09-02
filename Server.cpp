@@ -276,7 +276,7 @@ void   Server::setupserver()
         exit(EXIT_FAILURE);
     }
     else
-        cout << "server id bind\n";
+        cout << "server is bind\n";
     if(listen(socketD, 5) < 0){
         cerr << "Failed to listen\n";
         close(socketD);
@@ -331,7 +331,6 @@ void Server::acceptNewClient(){
         pollfds.push_back(pfd);
 		User* newUser = new User(clientFd, "random" + std::to_string(clientFd), "random");
         _users[clientFd] = newUser;
-        // clients[clientFd] = "";
 }
 
 void Server::handleClientMessage(int clientfd){

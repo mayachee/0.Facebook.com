@@ -1,4 +1,4 @@
-Name = IRC
+Name = ircserv
 
 CC = c++
 # CPPFLAGS = -Wall -Wextra -Werror -std=c++98

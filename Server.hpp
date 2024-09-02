@@ -86,7 +86,6 @@ class Server
 		int socketD;
 		int _port;
 		vector<struct pollfd> pollfds;
-		// map <int , string> clients;
 
 
 		fd_set _masterSet;
