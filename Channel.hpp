@@ -27,8 +27,8 @@ class Channel
 				void	prodcastToChannel(std::string &message, User *client);
 
 			private:
-				std::string _name;
 				std::vector<User *> _users;
+				std::string _name;
 		
 
 };

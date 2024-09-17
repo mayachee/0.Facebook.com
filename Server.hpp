@@ -86,7 +86,7 @@ class Server
 		int socketD;
 		int _port;
 		vector<struct pollfd> pollfds;
-
+ 
 
 		fd_set _masterSet;
 		fd_set _readSet;

@@ -155,6 +155,31 @@ void Server::_hundleMessage(string message, int clientFd)
 			string joinMsg = ":" + user->getNickName() + "!" + user->getUserName() + "@" + user->getIpAdresse() + ".IP JOIN " + channelName + " * :" + user->getRealName() + "\r\n";
 			send(clientFd, joinMsg.c_str(), joinMsg.size(), 0);
 		}
+		else if(!message.compare(0 , 4, "KICK")){
+			string skip, channelName, nick;
+
+			std::stringstream iss(message);
+			iss >> skip >> channelName >> nick;
+
+			Channel &chan = _channels[channelName];
+			bool check = false;
+			std::vector<User *>::iterator it = chan.getUsers().begin();
+			for (; it != chan.getUsers().end(); it++) {
+				if ((*it)->getNickName() == nick) {
+					check = true;
+					break;
+				}
+			}
+			if (check){
+				chan.removeUser(*it);
+				string kickMsg = ":" + user->getNickName() + "!" + user->getUserName() + "@" + user->getIpAdresse() + ".IP KICK " + channelName + " " + nick + "\r\n";
+				send(clientFd, kickMsg.c_str(), kickMsg.size(), 0);
+			}
+			else{
+				string response = ":127.0.0.1 401 " + channelName + " " +  nick + " :No such nick\r\n";
+				send(clientFd, response.c_str(), response.size(), 0);
+			}
+		}
 		else if (command == "PRIVMSG")
 		{
 			string recipent;

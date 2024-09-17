@@ -57,7 +57,8 @@ std::ostream &			operator<<( std::ostream & o, Channel const & i )
 
 
 void Channel::prodcastToChannel(std::string &message, User *client)
-{
+{	
+	cout << "salamaa\n";
 	for (std::vector<User *>::iterator it = _users.begin(); it != _users.end(); it++)
 	{
 		User *user = *it;
