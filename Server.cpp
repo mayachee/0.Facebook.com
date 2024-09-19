@@ -70,16 +70,24 @@ void	Server::start(string port, string password)
 
 void Server::_hundleMessage(string message, int clientFd)
 {
+
 	std::istringstream iss(message);
 	string command;
 	User *user;
-	user = _users[clientFd];;
+	user = _users[clientFd];
+	int x = 0;
+	// cout << "message: " << message << endl;
 	while (iss >> command)
 	{
-		if (command == "CAP" || command == "LS")
+		// cout << "command: " << command << endl;
+		// cout << x << endl;
+		if (command == "CAP" || command == "LS"){
+			x++;
 			continue ;
+		}
 		else if (command == "PASS")
 		{
+			x++;
 			string password;
 			iss >> password;
 			if (password != _password)
@@ -108,7 +116,7 @@ void Server::_hundleMessage(string message, int clientFd)
 		}
 		else if (command == "NICK")
 		{
-
+			x++;
 			string nickName;
 			iss >> nickName;
 			string msgNick = ":" + user->getNickName() + "!" + user->getUserName() + "@" + "0.0.0.0.IP NICK :" + nickName + "\r\n";
@@ -118,6 +126,7 @@ void Server::_hundleMessage(string message, int clientFd)
 		}
 		else if (command == "USER")
 		{
+			x++;
 			string userName, realName, ipAdresse, star ,zero;
 			iss	>> userName;
 			user->setUserName(userName);
@@ -133,6 +142,7 @@ void Server::_hundleMessage(string message, int clientFd)
 		}
 		else if (command == "JOIN")
 		{
+			x++;
 			if (user->getSigned() == false || user->getNick() == false || user->getUser() == false)
 			{
 				string msg = user->getNickName() + " " + command + " : 451 You have not registered\r\n";
@@ -155,9 +165,9 @@ void Server::_hundleMessage(string message, int clientFd)
 			string joinMsg = ":" + user->getNickName() + "!" + user->getUserName() + "@" + user->getIpAdresse() + ".IP JOIN " + channelName + " * :" + user->getRealName() + "\r\n";
 			send(clientFd, joinMsg.c_str(), joinMsg.size(), 0);
 		}
-		else if(!message.compare(0 , 4, "KICK")){
+		else if(command == "KICK"){
 			string skip, channelName, nick;
-
+			x++;
 			std::stringstream iss(message);
 			iss >> skip >> channelName >> nick;
 
@@ -182,6 +192,7 @@ void Server::_hundleMessage(string message, int clientFd)
 		}
 		else if (command == "PRIVMSG")
 		{
+			x++;
 			string recipent;
 			iss >> recipent;
 			if (recipent[0] == '#')
@@ -225,6 +236,7 @@ void Server::_hundleMessage(string message, int clientFd)
 
 			if (_channels.find(channelName) != _channels.end())
 			{
+				x++;
 				Channel &channel = _channels[channelName];
 				vector<User *> users = channel.getUsers();
 				string msg = ":127.0.0.1 353 " + user->getNickName() + " = " + channelName + " :";
@@ -246,9 +258,72 @@ void Server::_hundleMessage(string message, int clientFd)
 				send(user->getFd(), endList.c_str(), endList.size(), 0);
 			}
 		}
-		else
+		else if (command == "INVITE"){
+			x++;
+			send(clientFd, "INVITE\r\n", 8, 0);
+		}
+		else if (command == "MODE")
 		{
-			string msg = user->getNickName() + " " + command + " : 421 Unknown command\r\n";
+			x++;
+			string channelName , mode, reponse;
+			iss >> channelName >> mode;
+			if(mode == "+i"){
+				reponse = ":" + user->getNickName() + "!" + user->getUserName() + "@" + "88ABE6.25BF1D.D03F86.88C9BD.IP MODE " + channelName + " +i\r\n";
+				send(clientFd, reponse.c_str(), reponse.size(), 0);
+			}
+			else if(mode == "-i"){
+				reponse = ":" + user->getNickName() + "!" + user->getUserName() + "@" + "88ABE6.25BF1D.D03F86.88C9BD.IP MODE " + channelName + " -i\r\n";
+				send(clientFd, reponse.c_str(), reponse.size(), 0);
+			}
+			else if(mode == "+t"){
+			}
+			else if(mode == "-t"){
+			}
+			else if(mode == "+k"){
+			}
+			else if(mode == "-k"){
+			}
+			else if(mode == "+o"){
+			}
+			else if(mode == "-o"){
+			}
+			else if(mode == "+l"){
+			}
+			else if(mode == "-l"){
+			}
+			else{
+				reponse = user->getUserName() + "!" + user->getNickName() + " " + channelName + " +tn\r\n";
+				send(clientFd, reponse.c_str(), reponse.size(), 0);
+				reponse = ":127.0.0.1 329 " + user->getNickName() + " " + channelName + " 1726572593\r\n";
+				send(clientFd, reponse.c_str(), reponse.size(), 0);
+			}
+		}
+		else if (command == "QUIT")
+		{
+			x++;
+			string msg;
+			iss >> msg;
+			string quitMsg = ":" + user->getNickName() + "!" + user->getUserName() + "@" + user->getIpAdresse() + ".IP QUIT :" + msg + "\r\n";
+			send(clientFd, quitMsg.c_str(), quitMsg.size(), 0);
+			removeclient(clientFd);
+		}
+		else if (command == "PART")
+		{
+			x++;
+			string channelName;
+			iss >> channelName;
+			if (_channels.find(channelName) != _channels.end())
+			{
+				Channel &channel = _channels[channelName];
+				channel.removeUser(user);
+				string partMsg = ":" + user->getNickName() + "!" + user->getUserName() + "@" + user->getIpAdresse() + ".IP PART " + channelName + "\r\n";
+				send(clientFd, partMsg.c_str(), partMsg.size(), 0);
+			}
+		}
+		else if(x == 0)
+		{
+			string msg = ":127.0.0.1 421 " + user->getNickName() + " " + command + " :Unknown command\r\n";
+			cout << msg << endl;
 			send(clientFd, msg.c_str(), msg.size(), 0);
 			return ;
 		}
