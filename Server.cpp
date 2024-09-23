@@ -292,7 +292,7 @@ void Server::_hundleMessage(string message, int clientFd)
 			else if(mode == "-l"){
 			}
 			else{
-				reponse = user->getUserName() + "!" + user->getNickName() + " " + channelName + " +tn\r\n";
+				reponse = ":127.0.0.1 324 " + user->getNickName() + " " + channelName + " +tn\r\n";
 				send(clientFd, reponse.c_str(), reponse.size(), 0);
 				reponse = ":127.0.0.1 329 " + user->getNickName() + " " + channelName + " 1726572593\r\n";
 				send(clientFd, reponse.c_str(), reponse.size(), 0);
